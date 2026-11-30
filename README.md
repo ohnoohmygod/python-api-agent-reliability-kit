@@ -51,7 +51,7 @@ python-api-agent-reliability-kit/
 │   ├── idempotency.py     # Email/E.164 phone normalization & contact fingerprinting
 │   ├── retry.py           # Async exponential backoff + Retry-After support
 │   ├── llm_guard.py       # JSON fence stripping, Pydantic validation & StepCircuitBreaker
-│   └── static/index.html  # Live dark-mode Reliability Ops Dashboard (zero build step)
+│   └── static/index.html  # Live Event Logs, DLQ & Webhook Tester UI (zero build step)
 ├── tests/
 │   └── test_reliability.py
 ├── docs/

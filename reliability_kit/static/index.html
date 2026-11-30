@@ -3,241 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reliability Kit — Webhook & Agent Observability Console</title>
+  <title>reliability-kit — Event Logs</title>
   <style>
     :root {
-      --bg: #090d13;
-      --surface: #101620;
-      --surface-2: #151d2a;
-      --border: #1e293b;
-      --border-strong: #2d3b52;
-      --text: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.14);
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.14);
-      --mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg: #fafafa;
+      --sidebar: #f4f4f5;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --border-subtle: #f1f1f4;
+      --text: #09090b;
+      --text-2: #3f3f46;
+      --muted: #71717a;
+      --faint: #a1a1aa;
+      --ink: #18181b;
+      --ink-hover: #27272a;
+      --ok-bg: #ecfdf5;
+      --ok-fg: #065f46;
+      --ok-dot: #10b981;
+      --warn-bg: #fffbeb;
+      --warn-fg: #92400e;
+      --warn-dot: #d97706;
+      --err-bg: #fef2f2;
+      --err-fg: #991b1b;
+      --err-dot: #dc2626;
+      --info-bg: #f4f4f5;
+      --info-fg: #3f3f46;
+      --info-dot: #71717a;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: var(--sans);
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Header */
-    .topbar {
-      height: 54px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+    .app {
+      display: grid;
+      grid-template-columns: 224px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      padding: 14px 12px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      height: 100vh;
     }
-    .brand {
+    .ws-header {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
     }
-    .brand-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #2563eb, #10b981);
+    .ws-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--ink);
+      color: #fff;
       display: grid;
       place-items: center;
       font-family: var(--mono);
-      font-weight: 700;
-      font-size: 12px;
-      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
     }
-    .brand-title { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
-    .brand-sub { color: var(--text-dim); font-family: var(--mono); font-size: 11px; margin-left: 4px; }
-    .status-pill {
+    .ws-name { font-weight: 600; font-size: 13px; color: var(--text); letter-spacing: -0.01em; }
+    .ws-env { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 8px 8px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 450;
+      cursor: pointer;
+      text-decoration: none;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover { background: rgba(0, 0, 0, 0.04); color: var(--text); }
+    .nav-item.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 550;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .nav-count.alert { background: var(--err-bg); color: var(--err-fg); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sys-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 6px;
+      font-family: var(--mono);
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
+    .footer-links { display: flex; gap: 6px; padding: 0 4px; }
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-family: var(--sans);
+    }
+    .text-btn:hover { color: var(--text); text-decoration: underline; }
+
+    /* Main Column */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .page-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .search-input {
+      height: 32px;
+      width: 220px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+    .search-input:focus { border-color: #a1a1aa; background: var(--surface); }
+
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--sans);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--green-soft);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-family: var(--mono);
-      font-size: 11px;
-      margin-left: 12px;
-    }
-    .pulse {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-    }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-
-    button, .btn-link {
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      cursor: pointer;
       text-decoration: none;
-      transition: all 0.14s ease;
     }
-    button:hover, .btn-link:hover {
-      border-color: #475569;
-      background: #1d2738;
-    }
-    button.primary {
-      background: var(--blue);
-      border-color: #2563eb;
+    .btn:hover { background: var(--bg); border-color: #d4d4d8; }
+    .btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
       color: #fff;
     }
-    button.primary:hover { background: #2563eb; }
-    button.danger {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.08);
-    }
-    button.danger:hover { background: rgba(239, 68, 68, 0.16); }
-    button.sm { padding: 4px 9px; font-size: 11px; }
+    .btn.primary:hover { background: var(--ink-hover); }
+    .btn.sm { height: 26px; padding: 0 9px; font-size: 11px; }
 
-    /* Main Container */
-    .container {
-      max-width: 1460px;
-      margin: 0 auto;
-      padding: 18px 24px 32px;
+    /* Content */
+    .content {
+      padding: 20px 28px 32px;
+      max-width: 1360px;
+      width: 100%;
     }
 
-    /* KPI Grid */
-    .kpi-grid {
+    /* Compact Metric Strip (Vercel / Stripe style) */
+    .metrics-bar {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .kpi-card {
+      grid-template-columns: repeat(4, 1fr);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
     }
-    .kpi-label {
-      color: var(--text-muted);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+    .metric-cell {
+      padding: 13px 18px;
+      border-right: 1px solid var(--border);
+    }
+    .metric-cell:last-child { border-right: none; }
+    .metric-label { font-size: 12px; color: var(--muted); font-weight: 450; }
+    .metric-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+    .metric-val {
+      font-size: 21px;
       font-weight: 600;
-    }
-    .kpi-value {
-      font-family: var(--mono);
-      font-size: 24px;
-      font-weight: 700;
-      margin-top: 6px;
       letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
-    .kpi-meta {
-      margin-top: 4px;
-      font-size: 11px;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
+    .metric-note { font-size: 11px; color: var(--muted); font-family: var(--mono); }
 
-    /* Simulator Strip */
-    .panel {
+    /* Split Panel */
+    .split {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
     }
-    .panel-header {
-      padding: 11px 16px;
+    .card-toolbar {
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
-    .panel-title {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .simulator-bar {
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .scenario-btn {
+    .seg-group {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      padding: 6px 11px;
+      background: var(--sidebar);
+      padding: 2px;
       border-radius: 6px;
-      font-size: 12px;
-      color: var(--text);
+      border: 1px solid var(--border);
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .dot.green { background: var(--green); }
-    .dot.blue { background: var(--blue); }
-    .dot.amber { background: var(--amber); }
-    .dot.red { background: var(--red); }
-    .dot.purple { background: var(--purple); }
-
-    /* Split Workspace */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
-      margin-top: 16px;
-      align-items: start;
-    }
-    .left-stack { display: flex; flex-direction: column; gap: 16px; }
-
-    /* Filter tabs */
-    .tabs { display: flex; gap: 4px; }
-    .tab {
+    .seg-btn {
+      border: none;
       background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      padding: 4px 9px;
-      font-size: 11px;
-      border-radius: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 450;
+      padding: 3px 9px;
+      border-radius: 4px;
+      cursor: pointer;
     }
-    .tab.active {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
+    .seg-btn.active {
+      background: var(--surface);
       color: var(--text);
+      font-weight: 550;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
     /* Table */
@@ -245,267 +299,361 @@
     th {
       text-align: left;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 9px 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 8px 14px;
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.4);
+      background: #fcfcfd;
     }
     td {
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
       vertical-align: middle;
     }
-    tbody tr { cursor: pointer; transition: background 0.1s ease; }
-    tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
-    tbody tr.selected { background: rgba(59, 130, 246, 0.12); }
+    tbody tr { cursor: pointer; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafafa; }
+    tbody tr.selected { background: #f4f4f5; }
 
     .mono { font-family: var(--mono); }
-    .muted { color: var(--text-muted); }
-    .dim { color: var(--text-dim); font-size: 11px; }
+    .sub-line { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    /* Badges */
-    .badge {
+    /* Understated Status Tags */
+    .tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 8px;
-      border-radius: 999px;
+      padding: 2px 7px;
+      border-radius: 5px;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 500;
       white-space: nowrap;
     }
-    .badge.processed { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .badge.duplicate_ignored { background: var(--blue-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-    .badge.fallback_used { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge.dlq, .badge.rejected_auth { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .badge.circuit_tripped { background: var(--purple-soft); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-    .badge.pending { background: var(--red-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .badge.replayed { background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .tag-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .tag.processed, .tag.replayed { background: var(--ok-bg); color: var(--ok-fg); }
+    .tag.processed .tag-dot, .tag.replayed .tag-dot { background: var(--ok-dot); }
+    .tag.duplicate_ignored { background: var(--info-bg); color: var(--info-fg); }
+    .tag.duplicate_ignored .tag-dot { background: var(--info-dot); }
+    .tag.fallback_used { background: var(--warn-bg); color: var(--warn-fg); }
+    .tag.fallback_used .tag-dot { background: var(--warn-dot); }
+    .tag.dlq, .tag.circuit_tripped, .tag.pending, .tag.rejected_auth { background: var(--err-bg); color: var(--err-fg); }
+    .tag.dlq .tag-dot, .tag.circuit_tripped .tag-dot, .tag.pending .tag-dot, .tag.rejected_auth .tag-dot { background: var(--err-dot); }
 
     /* Inspector */
-    .inspector-body { padding: 14px 16px; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+    .inspector-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .meta-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-    }
-    .meta-box .k { font-size: 10px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.05em; }
-    .meta-box .v { font-family: var(--mono); font-size: 12px; color: var(--text); margin-top: 2px; word-break: break-all; }
+    .inspector-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .inspector-body { padding: 16px; }
 
-    /* Waterfall Spans */
-    .section-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin: 14px 0 8px;
-    }
-    .span-list { display: flex; flex-direction: column; gap: 7px; }
-    .span-row {
-      background: var(--bg);
+    .kv-list {
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
     }
-    .span-top {
+    .kv-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 5px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
     }
-    .span-name { font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 6px; }
-    .span-ms { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
-    .bar-track {
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { color: var(--muted); }
+    .kv-v { font-family: var(--mono); color: var(--text); font-size: 11.5px; }
+
+    .sec-head {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 16px 0 8px;
+    }
+
+    /* Clean Waterfall */
+    .wf-list { display: flex; flex-direction: column; gap: 9px; }
+    .wf-item { display: flex; flex-direction: column; gap: 4px; }
+    .wf-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .wf-name { font-weight: 500; color: var(--text); }
+    .wf-ms { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wf-track {
       height: 5px;
-      background: #172030;
+      background: #f4f4f5;
       border-radius: 3px;
       overflow: hidden;
-      margin-bottom: 5px;
     }
-    .bar-fill { height: 100%; border-radius: 3px; }
-    .bar-fill.ok { background: var(--green); }
-    .bar-fill.warn { background: var(--amber); }
-    .bar-fill.skipped { background: var(--blue); }
-    .bar-fill.error { background: var(--red); }
-    .span-detail { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+    .wf-bar { height: 100%; border-radius: 3px; background: var(--ink); }
+    .wf-bar.ok { background: #18181b; }
+    .wf-bar.warn { background: #d97706; }
+    .wf-bar.skipped { background: #a1a1aa; }
+    .wf-bar.error { background: #dc2626; }
+    .wf-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
-    pre.json-box {
-      background: var(--bg);
+    pre.code-block {
+      background: #fafafa;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       font-family: var(--mono);
-      font-size: 11px;
-      color: #cbd5e1;
+      font-size: 11.5px;
+      color: var(--text-2);
       overflow-x: auto;
-      max-height: 220px;
-      line-height: 1.5;
+      max-height: 210px;
+      line-height: 1.55;
     }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Playground */
+    .pg-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    .preset-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .preset-item:last-child { border-bottom: none; }
+    .preset-item:hover { background: #fafafa; }
+    .preset-item.active { background: #f4f4f5; }
+    .preset-title { font-weight: 550; font-size: 12.5px; color: var(--text); }
+    .preset-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .form-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .field textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
 
     .toast {
       position: fixed;
       bottom: 20px;
       right: 24px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      padding: 10px 14px;
-      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 6px;
       font-size: 12px;
-      font-family: var(--mono);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
       opacity: 0;
-      transform: translateY(8px);
-      transition: all 0.2s ease;
+      transform: translateY(6px);
+      transition: all 0.18s ease;
       pointer-events: none;
-      z-index: 50;
+      z-index: 40;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 1100px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .workspace { grid-template-columns: 1fr; }
-    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">RK</div>
-      <div>
-        <span class="brand-title">Python API &amp; Agent Reliability Kit</span>
-        <span class="brand-sub">v0.2.0</span>
-        <span class="status-pill"><span class="pulse"></span>HEALTHY · SQLITE WAL</span>
+  <div class="app">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="ws-header">
+        <div class="ws-mark">rk</div>
+        <div>
+          <div class="ws-name">reliability-kit</div>
+          <div class="ws-env">local · sqlite-wal</div>
+        </div>
       </div>
-    </div>
-    <div class="top-actions">
-      <button onclick="seedScenarios()">Seed Production Scenarios</button>
-      <button class="danger" onclick="resetStore()">Reset Store</button>
-      <a class="btn-link" href="/docs" target="_blank">OpenAPI /docs ↗</a>
-    </div>
-  </header>
 
-  <main class="container">
-    <!-- KPI Strip -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Webhooks</div>
-        <div class="kpi-value" id="m-total">0</div>
-        <div class="kpi-meta" id="m-processed">0 processed</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Duplicates Blocked</div>
-        <div class="kpi-value" style="color:#60a5fa" id="m-dupes">0</div>
-        <div class="kpi-meta" id="m-keys">0 active TTL keys</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">LLM Fallbacks</div>
-        <div class="kpi-value" style="color:#fbbf24" id="m-fallbacks">0</div>
-        <div class="kpi-meta">Malformed JSON recovered</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">429/5xx Retries</div>
-        <div class="kpi-value" style="color:#34d399" id="m-retries">0</div>
-        <div class="kpi-meta" id="m-latency">P95: 0.0 ms</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Pending DLQ</div>
-        <div class="kpi-value" style="color:#f87171" id="m-dlq">0</div>
-        <div class="kpi-meta" id="m-circuits">0 circuit breaker trips</div>
-      </div>
-    </section>
+      <div class="nav-group-label">Observability</div>
+      <button class="nav-item active" id="nav-logs" onclick="switchView('logs')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Event Logs
+        </span>
+        <span class="nav-count" id="cnt-logs">0</span>
+      </button>
+      <button class="nav-item" id="nav-dlq" onclick="switchView('dlq')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Dead-Letter Queue
+        </span>
+        <span class="nav-count alert" id="cnt-dlq">0</span>
+      </button>
 
-    <!-- Fault Injection Workbench -->
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Live Fault Injection &amp; Webhook Simulator</div>
-        <span class="dim mono">POST /webhooks/lead · real FastAPI + SQLite execution</span>
-      </div>
-      <div class="simulator-bar">
-        <button class="scenario-btn" onclick="fireScenario('happy')"><span class="dot green"></span>Happy Path (HubSpot)</button>
-        <button class="scenario-btn" onclick="fireScenario('duplicate')"><span class="dot blue"></span>Duplicate Retry Storm</button>
-        <button class="scenario-btn" onclick="fireScenario('fallback')"><span class="dot amber"></span>Corrupted Claude JSON</button>
-        <button class="scenario-btn" onclick="fireScenario('rate429')"><span class="dot green"></span>Upstream 429 Backoff</button>
-        <button class="scenario-btn" onclick="fireScenario('outage503')"><span class="dot red"></span>Upstream 503 → DLQ</button>
-        <button class="scenario-btn" onclick="fireScenario('loop')"><span class="dot purple"></span>Agent Loop Circuit Breaker</button>
-      </div>
-    </section>
+      <div class="nav-group-label" style="margin-top:8px;">Developer Tools</div>
+      <button class="nav-item" id="nav-tester" onclick="switchView('tester')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Webhook Tester
+        </span>
+      </button>
+      <a class="nav-item" href="/docs" target="_blank">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          OpenAPI Docs ↗
+        </span>
+      </a>
 
-    <!-- Main Split -->
-    <section class="workspace">
-      <div class="left-stack">
-        <!-- Traces Table -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">Execution Traces</div>
-            <div class="tabs" id="filter-tabs">
-              <button class="tab active" data-filter="all" onclick="setFilter('all')">All</button>
-              <button class="tab" data-filter="processed" onclick="setFilter('processed')">Processed</button>
-              <button class="tab" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')">Duplicate</button>
-              <button class="tab" data-filter="fallback_used" onclick="setFilter('fallback_used')">Fallback</button>
-              <button class="tab" data-filter="dlq" onclick="setFilter('dlq')">DLQ</button>
-              <button class="tab" data-filter="circuit_tripped" onclick="setFilter('circuit_tripped')">Circuit</button>
+      <div class="sidebar-footer">
+        <div class="sys-status"><span class="status-dot"></span>Service healthy · v0.2.0</div>
+        <div class="footer-links">
+          <button class="text-btn" onclick="seedScenarios()">Seed sample data</button>
+          <span style="color:#d4d4d8">·</span>
+          <button class="text-btn" onclick="resetStore()">Clear store</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main">
+      <header class="header">
+        <div>
+          <h1 class="page-title" id="page-title">Event Logs</h1>
+          <p class="page-sub" id="page-sub">Webhook ingestion, contact deduplication, LLM schema guardrails &amp; retry traces</p>
+        </div>
+        <div class="header-actions">
+          <input class="search-input" id="search-box" type="text" placeholder="Filter by email, source, trace ID…" oninput="renderTraces()" />
+          <button class="btn primary" onclick="switchView('tester')">Send test webhook</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- VIEW 1: Event Logs -->
+        <section class="view active" id="view-logs">
+          <div class="metrics-bar">
+            <div class="metric-cell">
+              <div class="metric-label">Events ingested</div>
+              <div class="metric-row">
+                <span class="metric-val" id="m-total">0</span>
+                <span class="metric-note" id="m-processed">0 ok</span>
+              </div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Duplicates blocked</div>
+              <div class="metric-row">
+                <span class="metric-val" id="m-dupes">0</span>
+                <span class="metric-note" id="m-keys">0 TTL keys</span>
+              </div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Recoveries (Fallback / Retry)</div>
+              <div class="metric-row">
+                <span class="metric-val" id="m-recoveries">0</span>
+                <span class="metric-note" id="m-rec-detail">0 fallback · 0 retries</span>
+              </div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">P95 latency</div>
+              <div class="metric-row">
+                <span class="metric-val" id="m-latency">0.0 ms</span>
+                <span class="metric-note" id="m-dlq-note">0 in DLQ</span>
+              </div>
             </div>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Trace / Source</th>
-                <th>Normalized Contact</th>
-                <th>Status</th>
-                <th>Retries</th>
-                <th>Latency</th>
-              </tr>
-            </thead>
-            <tbody id="traces-tbody"></tbody>
-          </table>
-        </div>
 
-        <!-- DLQ Table -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">Dead-Letter Queue (DLQ) &amp; Replay</div>
-            <span class="dim mono">Auto-captured on 5xx exhaustion or loop trip</span>
+          <div class="split">
+            <div class="card">
+              <div class="card-toolbar">
+                <div class="seg-group" id="filter-tabs">
+                  <button class="seg-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+                  <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')">Processed</button>
+                  <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')">Duplicate</button>
+                  <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')">Fallback</button>
+                  <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')">DLQ</button>
+                </div>
+                <span class="sub-line mono" id="table-count">0 events</span>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event / Source</th>
+                    <th>Contact</th>
+                    <th>Outcome</th>
+                    <th style="text-align:right">Latency</th>
+                  </tr>
+                </thead>
+                <tbody id="traces-tbody"></tbody>
+              </table>
+            </div>
+
+            <aside class="card" style="position: sticky; top: 18px;">
+              <div class="inspector-head">
+                <span class="inspector-title">Trace Inspector</span>
+                <span class="mono sub-line" id="insp-id">—</span>
+              </div>
+              <div class="inspector-body" id="inspector-body">
+                <div class="sub-line">Select an event from the log to inspect its execution waterfall and structured payload.</div>
+              </div>
+            </aside>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>DLQ ID</th>
-                <th>Source / Failure Reason</th>
-                <th>Attempts</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="dlq-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+        </section>
 
-      <!-- Span Inspector -->
-      <aside class="panel" style="position: sticky; top: 70px;">
-        <div class="panel-header">
-          <div class="panel-title">Trace Span Inspector</div>
-          <span class="mono dim" id="insp-id">Select a trace</span>
-        </div>
-        <div class="inspector-body" id="inspector-body">
-          <div class="dim">Click any trace row to inspect its span waterfall, contact fingerprint, and LLM extraction output.</div>
-        </div>
-      </aside>
-    </section>
-  </main>
+        <!-- VIEW 2: Dead-Letter Queue -->
+        <section class="view" id="view-dlq">
+          <div class="card">
+            <div class="card-toolbar">
+              <span style="font-weight:550;font-size:13px;">Failed &amp; Circuit-Tripped Events</span>
+              <span class="sub-line mono">POST /api/dlq/{dlq_id}/replay</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>DLQ ID</th>
+                  <th>Source</th>
+                  <th>Failure Reason</th>
+                  <th>Attempts</th>
+                  <th>Status</th>
+                  <th style="text-align:right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="dlq-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 3: Webhook Tester -->
+        <section class="view" id="view-tester">
+          <div class="pg-grid">
+            <div class="card">
+              <div class="card-toolbar"><span style="font-weight:550;font-size:12.5px;">Scenario Presets</span></div>
+              <div id="preset-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-toolbar">
+                <span class="mono" style="font-size:12px;font-weight:550;">POST /webhooks/lead</span>
+                <button class="btn primary sm" onclick="sendCustomWebhook()">Send Request</button>
+              </div>
+              <div class="form-pad">
+                <div class="field">
+                  <label>X-Idempotency-Key</label>
+                  <input id="pg-key" type="text" value="evt_custom_1001" />
+                </div>
+                <div class="field">
+                  <label>JSON Body</label>
+                  <textarea id="pg-body"></textarea>
+                </div>
+                <div id="pg-result-wrap" style="display:none;">
+                  <div class="sec-head" style="margin-top:4px;">Live Response</div>
+                  <pre class="code-block" id="pg-result"></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -514,15 +662,153 @@
     let tracesCache = [];
     let selectedTraceId = null;
 
+    const PRESETS = [
+      {
+        id: 'happy',
+        title: 'HubSpot Lead (Happy Path)',
+        desc: 'Valid markdown-fenced JSON + 200 OK CRM sync',
+        key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}`,
+        body: {
+          email: 'alex.rivera@cloudscale.io',
+          phone: '(415) 555-0192',
+          source: 'hubspot_webhook',
+          message: 'Need FastAPI + HubSpot sync stabilized before launch, $250 fixed',
+          mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```',
+          simulate_upstream: 'ok'
+        }
+      },
+      {
+        id: 'duplicate',
+        title: 'Duplicate Retry Delivery',
+        desc: 'Re-sends existing idempotency key (evt_hs_9012)',
+        key: () => 'evt_hs_9012',
+        body: {
+          email: 'SARAH.CHEN@ACMEOPS.IO ',
+          phone: '+1 415-890-2311',
+          source: 'hubspot_webhook',
+          message: 'Retry delivery after upstream timeout',
+          simulate_upstream: 'ok'
+        }
+      },
+      {
+        id: 'fallback',
+        title: 'Malformed Claude JSON',
+        desc: 'Triggers deterministic rule fallback instead of crashing',
+        key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}`,
+        body: {
+          email: 'maya@pipelinehq.com',
+          phone: '(646) 555-0148',
+          source: 'n8n_workflow',
+          message: 'Urgent 429 error in Claude node when parsing invoices, budget $180',
+          mock_llm_raw: 'Apologies, I cannot output valid JSON right now...',
+          simulate_upstream: 'ok'
+        }
+      },
+      {
+        id: 'rate429',
+        title: 'Upstream 429 Rate Limit',
+        desc: 'Recovers automatically via Retry-After backoff',
+        key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}`,
+        body: {
+          email: 'ops@metricflow.io',
+          phone: '+13125550133',
+          source: 'stripe_webhook',
+          message: 'Sync fails on CRM 429 rate limits every hour, $220',
+          mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}',
+          simulate_upstream: 'rate_limit_429'
+        }
+      },
+      {
+        id: 'outage503',
+        title: 'Upstream 503 Outage → DLQ',
+        desc: 'Exhausts retries and persists event to Dead-Letter Queue',
+        key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}`,
+        body: {
+          email: 'eng@harborops.co',
+          phone: '(617) 555-0166',
+          source: 'pipedrive_webhook',
+          message: 'Pipedrive API returns 503 during peak batch import',
+          mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}',
+          simulate_upstream: 'outage_503'
+        }
+      },
+      {
+        id: 'loop',
+        title: 'Agent Loop Circuit Breaker',
+        desc: 'Exceeds max_agent_steps=4 and halts runaway tool loop',
+        key: () => `evt_agent_${Math.floor(1000 + Math.random() * 9000)}`,
+        body: {
+          email: 'agent@foundryai.dev',
+          phone: '(206) 555-0190',
+          source: 'langgraph_worker',
+          message: 'LangGraph worker looping infinitely on broken tool call',
+          simulate_upstream: 'agent_loop',
+          max_agent_steps: 4
+        }
+      }
+    ];
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2400);
+      setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function switchView(name) {
+      ['logs', 'dlq', 'tester'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('active', v === name);
+        document.getElementById(`nav-${v}`).classList.toggle('active', v === name);
+      });
+      const titles = {
+        logs: ['Event Logs', 'Webhook ingestion, contact deduplication, LLM schema guardrails & retry traces'],
+        dlq: ['Dead-Letter Queue', 'Events preserved after upstream 5xx exhaustion or agent circuit-breaker trips'],
+        tester: ['Webhook Tester', 'Send live requests to POST /webhooks/lead and inspect pipeline behavior'],
+      };
+      document.getElementById('page-title').textContent = titles[name][0];
+      document.getElementById('page-sub').textContent = titles[name][1];
+    }
+
+    function initPresets() {
+      const list = document.getElementById('preset-list');
+      list.innerHTML = PRESETS.map((p, i) => `
+        <button class="preset-item ${i === 0 ? 'active' : ''}" data-pid="${p.id}" onclick="loadPreset('${p.id}')">
+          <div class="preset-title">${escapeHtml(p.title)}</div>
+          <div class="preset-desc">${escapeHtml(p.desc)}</div>
+        </button>
+      `).join('');
+      loadPreset('happy');
+    }
+
+    function loadPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      document.querySelectorAll('.preset-item').forEach(el => el.classList.toggle('active', el.dataset.pid === id));
+      document.getElementById('pg-key').value = p.key();
+      document.getElementById('pg-body').value = JSON.stringify(p.body, null, 2);
+    }
+
+    async function sendCustomWebhook() {
+      try {
+        const key = document.getElementById('pg-key').value.trim();
+        const body = JSON.parse(document.getElementById('pg-body').value);
+        const res = await fetch('/webhooks/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Idempotency-Key': key } : {}) },
+          body: JSON.stringify(body),
+        }).then(r => r.json());
+        document.getElementById('pg-result-wrap').style.display = 'block';
+        document.getElementById('pg-result').textContent = JSON.stringify(res, null, 2);
+        showToast(`Delivered → ${res.status}`);
+        await refreshAll(false);
+        if (res.trace_id) selectedTraceId = res.trace_id;
+      } catch (err) {
+        showToast(`Invalid JSON: ${err.message}`);
+      }
     }
 
     async function refreshAll(autoSeedIfEmpty = false) {
@@ -537,15 +823,16 @@
         return refreshAll(false);
       }
 
+      document.getElementById('cnt-logs').textContent = metrics.total_events;
+      document.getElementById('cnt-dlq').textContent = metrics.dlq_pending;
       document.getElementById('m-total').textContent = metrics.total_events;
-      document.getElementById('m-processed').textContent = `${metrics.processed} processed`;
+      document.getElementById('m-processed').textContent = `${metrics.processed} ok`;
       document.getElementById('m-dupes').textContent = metrics.duplicates_blocked;
-      document.getElementById('m-keys').textContent = `${metrics.active_idempotency_keys} active TTL keys`;
-      document.getElementById('m-fallbacks').textContent = metrics.fallbacks_triggered;
-      document.getElementById('m-retries').textContent = metrics.total_retries;
-      document.getElementById('m-latency').textContent = `P95: ${metrics.p95_latency_ms} ms`;
-      document.getElementById('m-dlq').textContent = metrics.dlq_pending;
-      document.getElementById('m-circuits').textContent = `${metrics.circuit_trips} circuit breaker trips`;
+      document.getElementById('m-keys').textContent = `${metrics.active_idempotency_keys} TTL keys`;
+      document.getElementById('m-recoveries').textContent = metrics.fallbacks_triggered + metrics.total_retries;
+      document.getElementById('m-rec-detail').textContent = `${metrics.fallbacks_triggered} fallback · ${metrics.total_retries} retries`;
+      document.getElementById('m-latency').textContent = `${metrics.p95_latency_ms} ms`;
+      document.getElementById('m-dlq-note').textContent = `${metrics.dlq_pending} in DLQ`;
 
       tracesCache = tracesRes.traces || [];
       renderTraces();
@@ -555,30 +842,34 @@
         const exists = tracesCache.find(t => t.trace_id === selectedTraceId);
         selectTrace(exists ? exists.trace_id : tracesCache[0].trace_id);
       } else {
-        document.getElementById('insp-id').textContent = 'No traces';
-        document.getElementById('inspector-body').innerHTML = '<div class="dim">No traces recorded yet. Click a scenario button above to fire a live webhook.</div>';
+        document.getElementById('insp-id').textContent = '—';
+        document.getElementById('inspector-body').innerHTML = '<div class="sub-line">No events recorded.</div>';
       }
     }
 
     function renderTraces() {
+      const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+      const filtered = q
+        ? tracesCache.filter(t => `${t.trace_id} ${t.source} ${t.email} ${t.status}`.toLowerCase().includes(q))
+        : tracesCache;
+      document.getElementById('table-count').textContent = `${filtered.length} event${filtered.length === 1 ? '' : 's'}`;
       const tbody = document.getElementById('traces-tbody');
-      if (!tracesCache.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="dim" style="text-align:center;padding:24px;">No traces match this filter.</td></tr>';
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">No matching events.</td></tr>';
         return;
       }
-      tbody.innerHTML = tracesCache.map(t => `
+      tbody.innerHTML = filtered.map(t => `
         <tr class="${t.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${t.trace_id}')">
           <td>
-            <div class="mono" style="font-size:12px;color:#e2e8f0">${escapeHtml(t.trace_id)}</div>
-            <div class="dim mono">${escapeHtml(t.source)}</div>
+            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(t.source)}</div>
+            <div class="sub-line mono">${escapeHtml(t.trace_id)}</div>
           </td>
           <td>
             <div>${escapeHtml(t.email)}</div>
-            <div class="dim mono">${escapeHtml(t.phone_e164 || '—')}</div>
+            <div class="sub-line mono">${escapeHtml(t.phone_e164 || '—')}</div>
           </td>
-          <td><span class="badge ${t.status}">${escapeHtml(t.status)}</span></td>
-          <td class="mono muted">${t.retry_attempts}</td>
-          <td class="mono muted">${t.latency_ms} ms</td>
+          <td><span class="tag ${t.status}"><span class="tag-dot"></span>${escapeHtml(t.status)}</span></td>
+          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;">${t.latency_ms} ms</td>
         </tr>
       `).join('');
     }
@@ -586,22 +877,20 @@
     function renderDlq(items) {
       const tbody = document.getElementById('dlq-tbody');
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="dim" style="text-align:center;padding:18px;">Dead-letter queue is empty.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="sub-line" style="text-align:center;padding:24px;">Dead-letter queue is empty.</td></tr>';
         return;
       }
       tbody.innerHTML = items.map(item => `
         <tr>
-          <td class="mono">${escapeHtml(item.dlq_id)}</td>
-          <td>
-            <div class="mono" style="font-size:11px;color:#cbd5e1">${escapeHtml(item.source)}</div>
-            <div class="dim" style="max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(item.reason)}">${escapeHtml(item.reason)}</div>
-          </td>
-          <td class="mono muted">${item.attempts}</td>
-          <td><span class="badge ${item.status}">${escapeHtml(item.status)}</span></td>
-          <td>
+          <td class="mono" style="font-size:12px;">${escapeHtml(item.dlq_id)}</td>
+          <td class="mono" style="font-size:12px;">${escapeHtml(item.source)}</td>
+          <td style="max-width:340px;color:#52525b;">${escapeHtml(item.reason)}</td>
+          <td class="mono">${item.attempts}</td>
+          <td><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(item.status)}</span></td>
+          <td style="text-align:right;">
             ${item.status === 'pending'
-              ? `<button class="sm primary" onclick="replayDlq('${item.dlq_id}')">Replay Event</button>`
-              : `<span class="dim mono">Replayed</span>`}
+              ? `<button class="btn primary sm" onclick="replayDlq('${item.dlq_id}')">Replay</button>`
+              : `<span class="sub-line mono">Replayed</span>`}
           </td>
         </tr>
       `).join('');
@@ -614,121 +903,39 @@
       renderTraces();
       document.getElementById('insp-id').textContent = t.trace_id;
 
-      const maxSpan = Math.max(1, ...t.steps.map(s => s.duration_ms || 0.1));
-      const spansHtml = t.steps.map(s => {
-        const pct = Math.max(8, Math.min(100, (s.duration_ms / maxSpan) * 100));
+      const maxSpan = Math.max(0.5, ...t.steps.map(s => s.duration_ms || 0.05));
+      const wfHtml = t.steps.map(s => {
+        const pct = Math.max(6, Math.min(100, (s.duration_ms / maxSpan) * 100));
         return `
-          <div class="span-row">
-            <div class="span-top">
-              <span class="span-name"><span class="dot ${s.status === 'ok' ? 'green' : s.status === 'warn' ? 'amber' : s.status === 'skipped' ? 'blue' : 'red'}"></span>${escapeHtml(s.name)}</span>
-              <span class="span-ms">${s.duration_ms} ms</span>
+          <div class="wf-item">
+            <div class="wf-top">
+              <span class="wf-name">${escapeHtml(s.name)}</span>
+              <span class="wf-ms">${s.duration_ms} ms</span>
             </div>
-            <div class="bar-track"><div class="bar-fill ${s.status}" style="width:${pct}%"></div></div>
-            <div class="span-detail">${escapeHtml(s.detail)}</div>
+            <div class="wf-track"><div class="wf-bar ${s.status}" style="width:${pct}%"></div></div>
+            <div class="wf-detail">${escapeHtml(s.detail)}</div>
           </div>
         `;
       }).join('');
 
       document.getElementById('inspector-body').innerHTML = `
-        <div class="meta-grid">
-          <div class="meta-box"><div class="k">Status</div><div class="v"><span class="badge ${t.status}">${escapeHtml(t.status)}</span></div></div>
-          <div class="meta-box"><div class="k">Total Latency</div><div class="v">${t.latency_ms} ms · ${t.retry_attempts} retries</div></div>
-          <div class="meta-box"><div class="k">Dedupe Key</div><div class="v">${escapeHtml(t.dedupe_key)}</div></div>
-          <div class="meta-box"><div class="k">Signature Check</div><div class="v">${escapeHtml(t.signature_status)}</div></div>
+        <div class="kv-list">
+          <div class="kv-row"><span class="kv-k">Outcome</span><span class="tag ${t.status}"><span class="tag-dot"></span>${escapeHtml(t.status)}</span></div>
+          <div class="kv-row"><span class="kv-k">Dedupe key</span><span class="kv-v">${escapeHtml(t.dedupe_key)}</span></div>
+          <div class="kv-row"><span class="kv-k">Latency / Retries</span><span class="kv-v">${t.latency_ms} ms · ${t.retry_attempts} retries</span></div>
+          <div class="kv-row"><span class="kv-k">Signature</span><span class="kv-v">${escapeHtml(t.signature_status)}</span></div>
         </div>
-        <div class="section-label">Pipeline Span Waterfall</div>
-        <div class="span-list">${spansHtml}</div>
-        <div class="section-label">Structured Output &amp; Response</div>
-        <pre class="json-box">${escapeHtml(JSON.stringify(t.result, null, 2))}</pre>
+        <div class="sec-head">Execution Waterfall</div>
+        <div class="wf-list">${wfHtml}</div>
+        <div class="sec-head">Response Payload</div>
+        <pre class="code-block">${escapeHtml(JSON.stringify(t.result, null, 2))}</pre>
       `;
     }
 
     function setFilter(filter) {
       currentFilter = filter;
-      document.querySelectorAll('#filter-tabs .tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === filter);
-      });
+      document.querySelectorAll('#filter-tabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
       refreshAll(false);
-    }
-
-    async function fireScenario(kind) {
-      const uid = Math.floor(1000 + Math.random() * 9000);
-      const map = {
-        happy: {
-          key: `evt_hs_${uid}`,
-          body: {
-            email: `alex.rivera+${uid}@cloudscale.io`,
-            phone: '(415) 555-0192',
-            source: 'hubspot_webhook',
-            message: 'Need FastAPI + HubSpot sync stabilized before launch, $250 fixed',
-            mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```',
-            simulate_upstream: 'ok',
-          }
-        },
-        duplicate: {
-          key: 'evt_hs_9012',
-          body: {
-            email: 'SARAH.CHEN@ACMEOPS.IO ',
-            phone: '+1 415-890-2311',
-            source: 'hubspot_webhook',
-            message: 'Duplicate retry delivery from webhook timeout',
-            simulate_upstream: 'ok',
-          }
-        },
-        fallback: {
-          key: `evt_llm_${uid}`,
-          body: {
-            email: `maya+${uid}@pipelinehq.com`,
-            phone: '(646) 555-0148',
-            source: 'n8n_workflow',
-            message: 'Urgent 429 error in Claude node when parsing invoices, budget $180',
-            mock_llm_raw: 'Apologies, I cannot format JSON right now due to truncated context...',
-            simulate_upstream: 'ok',
-          }
-        },
-        rate429: {
-          key: `evt_429_${uid}`,
-          body: {
-            email: `ops+${uid}@metricflow.io`,
-            phone: '+13125550133',
-            source: 'stripe_webhook',
-            message: 'Sync fails on CRM 429 rate limits every hour, $220',
-            mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}',
-            simulate_upstream: 'rate_limit_429',
-          }
-        },
-        outage503: {
-          key: `evt_503_${uid}`,
-          body: {
-            email: `eng+${uid}@harborops.co`,
-            phone: '(617) 555-0166',
-            source: 'pipedrive_webhook',
-            message: 'Pipedrive API returns 503 during peak batch import',
-            mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}',
-            simulate_upstream: 'outage_503',
-          }
-        },
-        loop: {
-          key: `evt_loop_${uid}`,
-          body: {
-            email: `agent+${uid}@foundryai.dev`,
-            phone: '(206) 555-0190',
-            source: 'langgraph_worker',
-            message: 'LangGraph worker looping infinitely on broken tool call',
-            simulate_upstream: 'agent_loop',
-            max_agent_steps: 4,
-          }
-        }
-      };
-      const cfg = map[kind];
-      const res = await fetch('/webhooks/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': cfg.key },
-        body: JSON.stringify(cfg.body),
-      }).then(r => r.json());
-      showToast(`Webhook ${cfg.key} → ${res.status}`);
-      await refreshAll(false);
-      if (res.trace_id) selectTrace(res.trace_id);
     }
 
     async function replayDlq(dlqId) {
@@ -739,17 +946,18 @@
 
     async function seedScenarios() {
       await fetch('/api/demo/seed', { method: 'POST' });
-      showToast('Seeded 6 production reliability scenarios');
+      showToast('Seeded 6 sample webhook events');
       await refreshAll(false);
     }
 
     async function resetStore() {
       await fetch('/api/demo/reset', { method: 'POST' });
       selectedTraceId = null;
-      showToast('Cleared SQLite traces, keys, and DLQ');
+      showToast('Cleared SQLite store');
       await refreshAll(false);
     }
 
+    initPresets();
     refreshAll(true);
   </script>
 </body>

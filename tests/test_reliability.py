@@ -191,7 +191,7 @@ def test_agent_loop_trips_circuit_breaker_and_dashboard_renders():
 
     html = client.get("/")
     assert html.status_code == 200
-    assert "Python API &amp; Agent Reliability Kit" in html.text
+    assert "reliability-kit" in html.text
 
     seed = client.post("/api/demo/seed")
     assert seed.status_code == 200
