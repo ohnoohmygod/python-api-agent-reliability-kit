@@ -559,7 +559,7 @@
       </button>
 
       <div class="sidebar-footer">
-        <div class="sys-status"><span class="status-dot"></span><span data-i18n="sys_healthy">Running smoothly</span></div>
+        <div class="sys-status"><span class="status-dot" id="sys-dot"></span><span id="sys-status-text" data-i18n="sys_healthy">Running smoothly</span></div>
         <div class="footer-links" id="footer-links">
           <button class="text-btn demo-only" onclick="seedScenarios()" data-i18n="btn_seed">Load demo</button>
           <span class="demo-only" style="color:#d4d4d8">·</span>
@@ -970,16 +970,16 @@
   <div class="modal-backdrop" id="login-modal">
     <div class="modal-card">
       <div class="inspector-head">
-        <span class="inspector-title">Sign in to Sync Guard</span>
+        <span class="inspector-title" data-i18n="login_title">Sign in to Sync Guard</span>
       </div>
       <div class="form-pad">
-        <p style="font-size:12.5px;color:var(--text-2);">Enter your workspace Admin Key (`ADMIN_API_KEY`) to view customer logs and manage connections.</p>
+        <p style="font-size:12.5px;color:var(--text-2);" data-i18n="login_desc">Enter your workspace Admin Key (ADMIN_API_KEY) to view customer logs and manage connections.</p>
         <div class="field">
-          <label>Admin Key</label>
-          <input id="login-key" class="mono-input" type="password" placeholder="Paste ADMIN_API_KEY" onkeydown="if(event.key==='Enter')submitLogin()" />
+          <label data-i18n="login_label">Admin Key</label>
+          <input id="login-key" class="mono-input" type="password" placeholder="ADMIN_API_KEY" onkeydown="if(event.key==='Enter')submitLogin()" />
         </div>
         <div style="display:flex;justify-content:flex-end;">
-          <button class="btn primary" onclick="submitLogin()">Sign in</button>
+          <button class="btn primary" onclick="submitLogin()" data-i18n="login_btn">Sign in</button>
         </div>
       </div>
     </div>
@@ -1029,6 +1029,13 @@
         nav_tester: 'Send Test',
         nav_settings: 'Settings',
         sys_healthy: 'Running smoothly',
+        sys_attention: n => `${n} waiting retry`,
+        conn_retries: n => `${n} retries`,
+        conn_zero_err: '0 errors',
+        login_title: 'Sign in to Sync Guard',
+        login_desc: 'Enter your workspace Admin Key (ADMIN_API_KEY) to view customer logs and manage connections.',
+        login_label: 'Admin Key',
+        login_btn: 'Sign in',
         btn_seed: 'Load demo',
         btn_clear: 'Clear',
         btn_logout: 'Sign out',
@@ -1196,6 +1203,13 @@
         nav_tester: '模拟测试',
         nav_settings: '通知与设置',
         sys_healthy: '运行正常',
+        sys_attention: n => `${n} 条待补发`,
+        conn_retries: n => `自动重试 ${n} 次`,
+        conn_zero_err: '0 异常',
+        login_title: '登录 Sync Guard',
+        login_desc: '请输入工作区管理员密钥（ADMIN_API_KEY）以查看客户记录和管理通道。',
+        login_label: '管理员密钥',
+        login_btn: '登录',
         btn_seed: '加载示例',
         btn_clear: '清空',
         btn_logout: '退出登录',
@@ -1529,17 +1543,36 @@
       dlqEl.style.color = m.dlq_pending > 0 ? 'var(--err-fg)' : 'var(--ok-fg)';
       document.getElementById('ov-dlq-note').textContent = I18N[currentLang].m_dlq_waiting(m.dlq_pending);
 
+      // Sync sidebar health indicator with real DLQ status
+      const sysDot = document.getElementById('sys-dot');
+      const sysTxt = document.getElementById('sys-status-text');
+      if (m.dlq_pending > 0) {
+        sysDot.style.background = 'var(--warn-dot)';
+        sysTxt.textContent = I18N[currentLang].sys_attention(m.dlq_pending);
+      } else {
+        sysDot.style.background = 'var(--ok-dot)';
+        sysTxt.textContent = t('sys_healthy');
+      }
+
       renderTimelineSvg(data.timeline || [], m);
       renderConnectionHealth(data.connections || []);
+      renderRecentOverview(data.recent_traces || []);
+    }
+
+    function renderRecentOverview(items) {
+      const recentTbody = document.getElementById('ov-recent-tbody');
+      recentTbody.innerHTML = items.length
+        ? items.map(x => rowHtml(x, false)).join('')
+        : `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">${escapeHtml(t('no_recorded'))}</td></tr>`;
     }
 
     function renderTimelineSvg(buckets, m) {
       const container = document.getElementById('ov-chart-container');
-      // If only 1 time bucket exists (e.g. freshly seeded), render a clean status breakdown bar chart instead of 1 lonely bar
+      // Use non-overlapping delivered_direct so bars sum cleanly to total_events (no double counting!)
       let bars = buckets;
       if (bars.length <= 1) {
         const categories = [
-          { label: t('f_processed'), val: m.processed, color: '#10b981' },
+          { label: t('f_processed'), val: m.delivered_direct ?? Math.max(0, m.processed - m.fallbacks_triggered), color: '#10b981' },
           { label: t('f_duplicate'), val: m.duplicates_blocked, color: '#a1a1aa' },
           { label: t('f_fallback'), val: m.fallbacks_triggered, color: '#d97706' },
           { label: t('f_dlq'), val: m.failed_events, color: '#dc2626' },
@@ -1610,16 +1643,20 @@
       }
       list.innerHTML = conns.map(c => {
         const cls = c.failed > 0 ? (c.success_rate_pct < 70 ? 'err' : 'warn') : '';
+        const dotColor = !c.enabled ? '#a1a1aa' : (cls === 'err' ? '#dc2626' : (cls === 'warn' ? '#d97706' : '#10b981'));
+        const rightMeta = c.failed > 0
+          ? `${c.failed} ${t('f_dlq')}`
+          : (c.retries > 0 ? I18N[currentLang].conn_retries(c.retries) : t('conn_zero_err'));
         return `
           <div class="conn-health-row">
             <div class="conn-top">
-              <span class="conn-name"><span class="tag-dot" style="background:${c.enabled ? (c.failed > 0 ? '#d97706' : '#10b981') : '#a1a1aa'}"></span>${escapeHtml(c.name)}</span>
+              <span class="conn-name"><span class="tag-dot" style="background:${dotColor}"></span>${escapeHtml(c.name)}</span>
               <span class="conn-rate">${c.success_rate_pct}%</span>
             </div>
             <div class="health-track"><div class="health-fill ${cls}" style="width:${c.success_rate_pct}%"></div></div>
             <div class="conn-meta">
               <span>${c.delivered} ${t('f_processed')} · ${c.duplicates} ${t('f_duplicate')}</span>
-              <span>${c.failed > 0 ? `${c.failed} ${t('f_dlq')}` : (c.retries > 0 ? `${c.retries} retries` : '0 errors')}</span>
+              <span>${escapeHtml(rightMeta)}</span>
             </div>
           </div>
         `;
@@ -1944,11 +1981,6 @@
       tbody.innerHTML = filtered.length
         ? filtered.map(x => rowHtml(x, true)).join('')
         : `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('no_events'))}</td></tr>`;
-
-      const recentTbody = document.getElementById('ov-recent-tbody');
-      recentTbody.innerHTML = tracesCache.length
-        ? tracesCache.slice(0, 4).map(x => rowHtml(x, false)).join('')
-        : `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">${escapeHtml(t('no_recorded'))}</td></tr>`;
     }
 
     function renderDlq(items) {

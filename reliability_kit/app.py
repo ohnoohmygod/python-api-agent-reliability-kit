@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from reliability_kit.adapters import NormalizedEvent, normalize_incoming_webhook
 from reliability_kit.alerts import send_failure_alert
-from reliability_kit.auth import get_admin_api_key, is_demo_mode_enabled, require_admin
+from reliability_kit.auth import derive_session_token, get_admin_api_key, is_demo_mode_enabled, require_admin
 from reliability_kit.forwarder import forward_to_destination
 from reliability_kit.llm_client import extract_lead_structured, test_llm_connection
 from reliability_kit.security import validate_outbound_url, verify_signature
@@ -92,6 +92,7 @@ async def _deliver_single_event(
     simulate_override: str | None = None,
     suppress_alerts: bool = False,
     force_live_ok: bool = False,
+    existing_dlq_id: str | None = None,
 ) -> dict[str, Any]:
     """Execute LLM enrichment (optional), real HTTP forwarding with backoff, DLQ & alerting."""
     steps: list[dict[str, Any]] = [
@@ -203,15 +204,24 @@ async def _deliver_single_event(
             result=result,
             error_message=fwd.detail,
         )
-        dlq_id = store.enqueue_dlq(
-            trace_id=trace_id,
-            route_slug=route["slug"],
-            source=ev.event_type,
-            reason=fwd.detail,
-            payload=ev.raw_payload,
-            attempts=fwd.retries + 1,
-            dedupe_key=ev.dedupe_key,
-        )
+        if existing_dlq_id:
+            store.update_dlq_failure(
+                existing_dlq_id,
+                reason=fwd.detail,
+                extra_attempts=fwd.retries + 1,
+                payload=ev.raw_payload,
+            )
+            dlq_id = existing_dlq_id
+        else:
+            dlq_id = store.enqueue_dlq(
+                trace_id=trace_id,
+                route_slug=route["slug"],
+                source=ev.event_type,
+                reason=fwd.detail,
+                payload=ev.raw_payload,
+                attempts=fwd.retries + 1,
+                dedupe_key=ev.dedupe_key,
+            )
         if not suppress_alerts:
             alert_url = store.get_settings().get("alert_webhook_url", "")
             if alert_url:
@@ -474,21 +484,26 @@ async def api_auth_status(request: Request) -> dict[str, Any]:
         return {"auth_required": False, "authenticated": True, "demo_mode": is_demo_mode_enabled()}
     cookie = request.cookies.get("sg_admin_session", "").strip()
     hdr = request.headers.get("x-admin-key", "").strip()
-    authed = bool((cookie and hmac.compare_digest(expected, cookie)) or (hdr and hmac.compare_digest(expected, hdr)))
+    authed = bool(
+        (cookie and hmac.compare_digest(derive_session_token(expected), cookie))
+        or (hdr and hmac.compare_digest(expected, hdr))
+    )
     return {"auth_required": True, "authenticated": authed, "demo_mode": is_demo_mode_enabled()}
 
 
 @app.post("/api/auth/login")
-async def api_auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
+async def api_auth_login(req: LoginRequest, request: Request, response: Response) -> dict[str, Any]:
     expected = get_admin_api_key()
     if not expected:
         return {"authenticated": True}
     if not hmac.compare_digest(expected, req.api_key.strip()):
         raise HTTPException(status_code=401, detail="Invalid admin key")
+    is_https = request.url.scheme == "https" or os.environ.get("COOKIE_SECURE", "").lower() in ("1", "true", "yes")
     response.set_cookie(
         key="sg_admin_session",
-        value=expected,
+        value=derive_session_token(expected),
         httponly=True,
+        secure=is_https,
         samesite="lax",
         max_age=86400 * 7,
     )
@@ -515,6 +530,15 @@ async def api_upsert_route(req: RouteUpsertRequest) -> dict[str, Any]:
     ok_url, reason = validate_outbound_url(req.destination_url, allow_internal_sink=is_demo_mode_enabled())
     if not ok_url:
         raise HTTPException(status_code=400, detail=reason)
+    # Prevent auth_header exfiltration when changing an existing route's destination URL
+    existing = store.get_route(slug)
+    if existing and existing["auth_header"]:
+        if req.destination_url.strip().rstrip("/") != existing["destination_url"].strip().rstrip("/"):
+            if req.auth_header == "__KEEP__":
+                raise HTTPException(
+                    status_code=400,
+                    detail="For security, changing Destination URL requires re-entering the Access Header.",
+                )
     saved = store.upsert_route(req.model_dump())
     return {"route": store.public_route(saved)}
 
@@ -658,6 +682,8 @@ async def api_replay_dlq(dlq_id: str, override: ReplayOverrideRequest | None = N
     item = store.get_dlq_item(dlq_id)
     if not item:
         raise HTTPException(status_code=404, detail="Saved retry item not found")
+    if item["status"] == "replayed":
+        raise HTTPException(status_code=400, detail="This item has already been replayed.")
     route = store.get_route(item["route_slug"])
     if not route:
         raise HTTPException(
@@ -685,6 +711,7 @@ async def api_replay_dlq(dlq_id: str, override: ReplayOverrideRequest | None = N
         sig_detail="admin_replay",
         t0=time.perf_counter(),
         force_live_ok=True,
+        existing_dlq_id=dlq_id,
     )
     if res["status"] == "processed":
         store.mark_dlq_replayed(dlq_id)

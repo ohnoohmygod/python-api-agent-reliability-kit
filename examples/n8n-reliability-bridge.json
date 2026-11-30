@@ -17,7 +17,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://reliability-gateway:8000/ingest/n8n-crm-bridge",
+        "url": "http://reliability-gateway:8000/ingest/n8n-crm-bridge?sync=true",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

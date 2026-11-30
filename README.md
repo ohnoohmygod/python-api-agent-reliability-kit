@@ -23,15 +23,14 @@ A self-hosted **Workflow Health Monitor & Webhook Reliability Gateway** built wi
 
 ```mermaid
 flowchart LR
-    W["HubSpot / Stripe / n8n\nPOST /ingest/{route}"] --> S["1. Per-Route\nHMAC-SHA256 Verify"]
-    S --> D["2. Email/E.164 Normalize\n& SQLite WAL Idempotency"]
+    W["HubSpot / Stripe / n8n\nPOST /ingest/{route}"] --> S["1. Native Signature Verify\n(Stripe v1 / HubSpot v3 / HMAC)"]
+    S --> D["2. Atomic SQLite WAL\nDeduplication"]
     D -->|Duplicate| IGN["200 duplicate_ignored"]
-    D -->|New| CB["3. Agent Loop\nCircuit Breaker"]
-    CB -->|Exceeded| DLQ["Dead-Letter Queue\n(Single & Bulk Replay)"]
-    CB --> LLM["4. Live LLM Schema Guard\n+ Deterministic Fallback"]
-    LLM --> FWD["5. Real HTTP(S) Forwarder\n(429/5xx Backoff)"]
-    FWD -->|5xx Exhausted| DLQ
-    FWD -->|2xx OK| OK["200 processed\n+ Span Trace Stored"]
+    D -->|New| Q["202 Accepted\n(Async Worker)"]
+    Q --> LLM["3. Optional LLM Schema Guard\n+ Deterministic Fallback"]
+    LLM --> FWD["4. Real HTTP(S) Forwarder\n(429/5xx Backoff)"]
+    FWD -->|5xx Exhausted| DLQ["Dead-Letter Queue\n(Edit & Bulk Replay + Alerts)"]
+    FWD -->|2xx OK| OK["Delivered\n+ Executive Health Updated"]
 ```
 
 ---

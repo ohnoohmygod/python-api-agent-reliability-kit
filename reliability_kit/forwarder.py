@@ -131,3 +131,11 @@ async def forward_to_destination(
                 detail=f"Non-retryable HTTP {exc.response.status_code} from {destination_url}",
                 target_url=destination_url,
             )
+        except Exception as exc:
+            return ForwardResult(
+                ok=False,
+                status_code=None,
+                retries=max(0, attempt_counter - 1),
+                detail=f"Delivery error ({type(exc).__name__}): {exc}",
+                target_url=destination_url,
+            )

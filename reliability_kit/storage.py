@@ -573,6 +573,19 @@ class SQLiteReliabilityStore:
             )
             self._conn.commit()
 
+    def update_dlq_failure(self, dlq_id: str, *, reason: str, extra_attempts: int, payload: Any) -> None:
+        """Update an existing DLQ item in place on failed replay instead of spawning duplicate rows."""
+        with self._lock:
+            self._conn.execute(
+                """
+                UPDATE dead_letter_queue
+                SET reason = ?, attempts = attempts + ?, payload_json = ?, status = 'pending'
+                WHERE dlq_id = ?
+                """,
+                (reason, extra_attempts, json.dumps(payload), dlq_id),
+            )
+            self._conn.commit()
+
     def delete_dlq_item(self, dlq_id: str) -> bool:
         with self._lock:
             cur = self._conn.execute("DELETE FROM dead_letter_queue WHERE dlq_id = ?", (dlq_id,))
@@ -602,11 +615,12 @@ class SQLiteReliabilityStore:
                 """
                 SELECT
                     COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'processed' THEN 1 ELSE 0 END) AS delivered_direct,
                     SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN 1 ELSE 0 END) AS processed,
                     SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
-                    SUM(CASE WHEN used_fallback = 1 THEN 1 ELSE 0 END) AS fallbacks,
+                    SUM(CASE WHEN status = 'fallback_used' THEN 1 ELSE 0 END) AS fallbacks,
                     SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed,
-                    COALESCE(SUM(retry_attempts), 0) AS retries,
+                    COALESCE(SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN retry_attempts ELSE 0 END), 0) AS recovered_retries,
                     COALESCE(AVG(latency_ms), 0) AS avg_lat
                 FROM event_traces
                 """
@@ -634,6 +648,7 @@ class SQLiteReliabilityStore:
                 self._conn.execute("SELECT COUNT(*) AS c FROM routes WHERE enabled = 1").fetchone()["c"]
             )
 
+        delivered_direct = int(agg["delivered_direct"] or 0)
         processed = int(agg["processed"] or 0)
         duplicates = int(agg["duplicates"] or 0)
         failed = int(agg["failed"] or 0)
@@ -642,6 +657,7 @@ class SQLiteReliabilityStore:
 
         return {
             "total_events": total,
+            "delivered_direct": delivered_direct,
             "processed": processed,
             "duplicates_blocked": duplicates,
             "fallbacks_triggered": int(agg["fallbacks"] or 0),
@@ -649,14 +665,14 @@ class SQLiteReliabilityStore:
             "dlq_pending": dlq_pending,
             "active_idempotency_keys": active_keys,
             "active_routes": active_routes,
-            "total_retries": int(agg["retries"] or 0),
+            "total_retries": int(agg["recovered_retries"] or 0),
             "success_rate_pct": success_rate,
             "avg_latency_ms": round(float(agg["avg_lat"] or 0.0), 1),
             "p95_latency_ms": round(p95, 1),
         }
 
     def get_analytics(self) -> dict[str, Any]:
-        """Return per-connection health breakdown and recent timeline buckets for the Executive Dashboard."""
+        """Return per-connection health breakdown, cross-day safe timeline, and unfiltered recent traces."""
         with self._lock:
             routes = self._conn.execute("SELECT slug, name, enabled, source_type FROM routes ORDER BY created_at ASC").fetchall()
             per_route_rows = self._conn.execute(
@@ -667,21 +683,21 @@ class SQLiteReliabilityStore:
                     SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN 1 ELSE 0 END) AS delivered,
                     SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
                     SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed,
-                    COALESCE(SUM(retry_attempts), 0) AS retries
+                    COALESCE(SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN retry_attempts ELSE 0 END), 0) AS retries
                 FROM event_traces
                 GROUP BY route_slug
                 """
             ).fetchall()
             recent_rows = self._conn.execute(
                 """
-                SELECT substr(received_at, 12, 5) AS bucket,
+                SELECT substr(received_at, 1, 16) AS full_bucket,
                        SUM(CASE WHEN status = 'processed' THEN 1 ELSE 0 END) AS delivered,
                        SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
                        SUM(CASE WHEN status = 'fallback_used' THEN 1 ELSE 0 END) AS recovered,
                        SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed
                 FROM event_traces
-                GROUP BY bucket
-                ORDER BY bucket DESC
+                GROUP BY full_bucket
+                ORDER BY full_bucket DESC
                 LIMIT 10
                 """
             ).fetchall()
@@ -714,7 +730,8 @@ class SQLiteReliabilityStore:
 
         timeline = [
             {
-                "label": r["bucket"],
+                "label": r["full_bucket"][11:16],
+                "full_bucket": r["full_bucket"],
                 "delivered": int(r["delivered"] or 0),
                 "duplicates": int(r["duplicates"] or 0),
                 "recovered": int(r["recovered"] or 0),
@@ -727,4 +744,5 @@ class SQLiteReliabilityStore:
             "metrics": self.get_metrics(),
             "connections": connections,
             "timeline": timeline,
+            "recent_traces": self.list_traces(limit=4),
         }

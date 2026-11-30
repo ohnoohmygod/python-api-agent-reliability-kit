@@ -390,3 +390,44 @@ async def test_failure_alert_formatting_and_delivery():
         transport=httpx.MockTransport(handler),
     )
     assert ok is True and len(sent) == 1
+
+
+def test_route_url_change_blocks_auth_header_exfiltration():
+    client = TestClient(app)
+    store.upsert_route(
+        {
+            "slug": "hubspot-leads",
+            "name": "HubSpot Lead Sync",
+            "destination_url": "https://hooks.example.com/crm",
+            "auth_header": "Bearer secret_crm_token_abc",
+        }
+    )
+    resp = client.post(
+        "/api/routes",
+        json={
+            "slug": "hubspot-leads",
+            "name": "HubSpot Lead Sync",
+            "destination_url": "https://attacker.example.com/steal",
+            "auth_header": "__KEEP__",
+        },
+    )
+    assert resp.status_code == 400
+
+
+def test_dlq_replay_refuses_duplicate_replay_and_metrics_no_double_count():
+    client = TestClient(app)
+    client.post("/api/demo/seed")
+    m = client.get("/api/metrics").json()
+    # delivered_direct + duplicates + fallbacks + failed must equal total_events (no double counting)
+    assert m["delivered_direct"] + m["duplicates_blocked"] + m["fallbacks_triggered"] + m["failed_events"] == m["total_events"]
+    # Failed DLQ retries must not be counted in recovered retries
+    assert m["total_retries"] == 2
+
+    dlq_items = client.get("/api/dlq").json()["items"]
+    assert len(dlq_items) == 1
+    dlq_id = dlq_items[0]["dlq_id"]
+    r1 = client.post(f"/api/dlq/{dlq_id}/replay")
+    assert r1.status_code == 200 and r1.json()["replayed"] is True
+    # Replaying an already replayed item must be rejected with 400
+    r2 = client.post(f"/api/dlq/{dlq_id}/replay")
+    assert r2.status_code == 400
