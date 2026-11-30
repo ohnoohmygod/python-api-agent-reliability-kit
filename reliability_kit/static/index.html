@@ -29,7 +29,7 @@
       --info-bg: #f4f4f5;
       --info-fg: #3f3f46;
       --info-dot: #71717a;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       --mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
@@ -99,7 +99,7 @@
       width: 100%;
       padding: 7px 9px;
       border-radius: 6px;
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-2);
       font-family: var(--sans);
@@ -115,7 +115,7 @@
       color: var(--text);
       font-weight: 550;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
+      border-color: var(--border);
     }
     .nav-left { display: flex; align-items: center; gap: 8px; }
     .nav-count {
@@ -146,7 +146,7 @@
       font-family: var(--mono);
     }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
-    .footer-links { display: flex; gap: 6px; padding: 0 4px; }
+    .footer-links { display: flex; gap: 6px; padding: 0 4px; align-items: center; }
     .text-btn {
       background: none;
       border: none;
@@ -191,6 +191,33 @@
     }
     .search-input:focus { border-color: #a1a1aa; background: var(--surface); }
 
+    .lang-switch {
+      display: inline-flex;
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      height: 32px;
+      align-items: center;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 0 8px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--sans);
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
     .btn {
       height: 32px;
       padding: 0 12px;
@@ -206,6 +233,7 @@
       background: var(--surface);
       color: var(--text);
       text-decoration: none;
+      white-space: nowrap;
     }
     .btn:hover { background: var(--bg); border-color: #d4d4d8; }
     .btn.primary {
@@ -223,7 +251,7 @@
       width: 100%;
     }
 
-    /* Compact Metric Strip (Vercel / Stripe style) */
+    /* Compact Metric Strip */
     .metrics-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -286,6 +314,7 @@
       padding: 3px 9px;
       border-radius: 4px;
       cursor: pointer;
+      font-family: var(--sans);
     }
     .seg-btn.active {
       background: var(--surface);
@@ -475,42 +504,42 @@
         </div>
       </div>
 
-      <div class="nav-group-label">Observability</div>
+      <div class="nav-group-label" data-i18n="nav_obs">Observability</div>
       <button class="nav-item active" id="nav-logs" onclick="switchView('logs')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          Event Logs
+          <span data-i18n="nav_logs">Event Logs</span>
         </span>
         <span class="nav-count" id="cnt-logs">0</span>
       </button>
       <button class="nav-item" id="nav-dlq" onclick="switchView('dlq')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-          Dead-Letter Queue
+          <span data-i18n="nav_dlq">Dead-Letter Queue</span>
         </span>
         <span class="nav-count alert" id="cnt-dlq">0</span>
       </button>
 
-      <div class="nav-group-label" style="margin-top:8px;">Developer Tools</div>
+      <div class="nav-group-label" style="margin-top:8px;" data-i18n="nav_dev">Developer Tools</div>
       <button class="nav-item" id="nav-tester" onclick="switchView('tester')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Webhook Tester
+          <span data-i18n="nav_tester">Webhook Tester</span>
         </span>
       </button>
       <a class="nav-item" href="/docs" target="_blank">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          OpenAPI Docs ↗
+          <span data-i18n="nav_docs">OpenAPI Docs ↗</span>
         </span>
       </a>
 
       <div class="sidebar-footer">
-        <div class="sys-status"><span class="status-dot"></span>Service healthy · v0.2.0</div>
+        <div class="sys-status"><span class="status-dot"></span><span data-i18n="sys_healthy">Service healthy · v0.2.0</span></div>
         <div class="footer-links">
-          <button class="text-btn" onclick="seedScenarios()">Seed sample data</button>
+          <button class="text-btn" onclick="seedScenarios()" data-i18n="btn_seed">Seed sample data</button>
           <span style="color:#d4d4d8">·</span>
-          <button class="text-btn" onclick="resetStore()">Clear store</button>
+          <button class="text-btn" onclick="resetStore()" data-i18n="btn_clear">Clear store</button>
         </div>
       </div>
     </aside>
@@ -524,7 +553,11 @@
         </div>
         <div class="header-actions">
           <input class="search-input" id="search-box" type="text" placeholder="Filter by email, source, trace ID…" oninput="renderTraces()" />
-          <button class="btn primary" onclick="switchView('tester')">Send test webhook</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
+            <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">中文</button>
+          </div>
+          <button class="btn primary" onclick="switchView('tester')" data-i18n="btn_send_test">Send test webhook</button>
         </div>
       </header>
 
@@ -533,28 +566,28 @@
         <section class="view active" id="view-logs">
           <div class="metrics-bar">
             <div class="metric-cell">
-              <div class="metric-label">Events ingested</div>
+              <div class="metric-label" data-i18n="m_ingested">Events ingested</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-total">0</span>
                 <span class="metric-note" id="m-processed">0 ok</span>
               </div>
             </div>
             <div class="metric-cell">
-              <div class="metric-label">Duplicates blocked</div>
+              <div class="metric-label" data-i18n="m_dupes">Duplicates blocked</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-dupes">0</span>
                 <span class="metric-note" id="m-keys">0 TTL keys</span>
               </div>
             </div>
             <div class="metric-cell">
-              <div class="metric-label">Recoveries (Fallback / Retry)</div>
+              <div class="metric-label" data-i18n="m_recoveries">Recoveries (Fallback / Retry)</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-recoveries">0</span>
                 <span class="metric-note" id="m-rec-detail">0 fallback · 0 retries</span>
               </div>
             </div>
             <div class="metric-cell">
-              <div class="metric-label">P95 latency</div>
+              <div class="metric-label" data-i18n="m_p95">P95 latency</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-latency">0.0 ms</span>
                 <span class="metric-note" id="m-dlq-note">0 in DLQ</span>
@@ -566,21 +599,21 @@
             <div class="card">
               <div class="card-toolbar">
                 <div class="seg-group" id="filter-tabs">
-                  <button class="seg-btn active" data-filter="all" onclick="setFilter('all')">All</button>
-                  <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')">Processed</button>
-                  <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')">Duplicate</button>
-                  <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')">Fallback</button>
-                  <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')">DLQ</button>
+                  <button class="seg-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="f_all">All</button>
+                  <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')" data-i18n="f_processed">Processed</button>
+                  <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')" data-i18n="f_duplicate">Duplicate</button>
+                  <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Fallback</button>
+                  <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">DLQ</button>
                 </div>
                 <span class="sub-line mono" id="table-count">0 events</span>
               </div>
               <table>
                 <thead>
                   <tr>
-                    <th>Event / Source</th>
-                    <th>Contact</th>
-                    <th>Outcome</th>
-                    <th style="text-align:right">Latency</th>
+                    <th data-i18n="th_event">Event / Source</th>
+                    <th data-i18n="th_contact">Contact</th>
+                    <th data-i18n="th_outcome">Outcome</th>
+                    <th style="text-align:right" data-i18n="th_latency">Latency</th>
                   </tr>
                 </thead>
                 <tbody id="traces-tbody"></tbody>
@@ -589,11 +622,11 @@
 
             <aside class="card" style="position: sticky; top: 18px;">
               <div class="inspector-head">
-                <span class="inspector-title">Trace Inspector</span>
+                <span class="inspector-title" data-i18n="insp_title">Trace Inspector</span>
                 <span class="mono sub-line" id="insp-id">—</span>
               </div>
               <div class="inspector-body" id="inspector-body">
-                <div class="sub-line">Select an event from the log to inspect its execution waterfall and structured payload.</div>
+                <div class="sub-line" data-i18n="insp_empty">Select an event from the log to inspect its execution waterfall and structured payload.</div>
               </div>
             </aside>
           </div>
@@ -603,18 +636,18 @@
         <section class="view" id="view-dlq">
           <div class="card">
             <div class="card-toolbar">
-              <span style="font-weight:550;font-size:13px;">Failed &amp; Circuit-Tripped Events</span>
+              <span style="font-weight:550;font-size:13px;" data-i18n="dlq_card_title">Failed &amp; Circuit-Tripped Events</span>
               <span class="sub-line mono">POST /api/dlq/{dlq_id}/replay</span>
             </div>
             <table>
               <thead>
                 <tr>
-                  <th>DLQ ID</th>
-                  <th>Source</th>
-                  <th>Failure Reason</th>
-                  <th>Attempts</th>
-                  <th>Status</th>
-                  <th style="text-align:right">Action</th>
+                  <th data-i18n="th_dlq_id">DLQ ID</th>
+                  <th data-i18n="th_source">Source</th>
+                  <th data-i18n="th_reason">Failure Reason</th>
+                  <th data-i18n="th_attempts">Attempts</th>
+                  <th data-i18n="th_status">Status</th>
+                  <th style="text-align:right" data-i18n="th_action">Action</th>
                 </tr>
               </thead>
               <tbody id="dlq-tbody"></tbody>
@@ -626,13 +659,13 @@
         <section class="view" id="view-tester">
           <div class="pg-grid">
             <div class="card">
-              <div class="card-toolbar"><span style="font-weight:550;font-size:12.5px;">Scenario Presets</span></div>
+              <div class="card-toolbar"><span style="font-weight:550;font-size:12.5px;" data-i18n="pg_presets">Scenario Presets</span></div>
               <div id="preset-list"></div>
             </div>
             <div class="card">
               <div class="card-toolbar">
                 <span class="mono" style="font-size:12px;font-weight:550;">POST /webhooks/lead</span>
-                <button class="btn primary sm" onclick="sendCustomWebhook()">Send Request</button>
+                <button class="btn primary sm" onclick="sendCustomWebhook()" data-i18n="pg_send">Send Request</button>
               </div>
               <div class="form-pad">
                 <div class="field">
@@ -640,11 +673,11 @@
                   <input id="pg-key" type="text" value="evt_custom_1001" />
                 </div>
                 <div class="field">
-                  <label>JSON Body</label>
+                  <label data-i18n="pg_body_label">JSON Body</label>
                   <textarea id="pg-body"></textarea>
                 </div>
                 <div id="pg-result-wrap" style="display:none;">
-                  <div class="sec-head" style="margin-top:4px;">Live Response</div>
+                  <div class="sec-head" style="margin-top:4px;" data-i18n="pg_live_res">Live Response</div>
                   <pre class="code-block" id="pg-result"></pre>
                 </div>
               </div>
@@ -658,15 +691,208 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const I18N = {
+      en: {
+        doc_title: 'reliability-kit — Event Logs',
+        nav_obs: 'Observability',
+        nav_logs: 'Event Logs',
+        nav_dlq: 'Dead-Letter Queue',
+        nav_dev: 'Developer Tools',
+        nav_tester: 'Webhook Tester',
+        nav_docs: 'OpenAPI Docs ↗',
+        sys_healthy: 'Service healthy · v0.2.0',
+        btn_seed: 'Seed sample data',
+        btn_clear: 'Clear store',
+        btn_send_test: 'Send test webhook',
+        search_ph: 'Filter by email, source, trace ID…',
+        view_titles: {
+          logs: ['Event Logs', 'Webhook ingestion, contact deduplication, LLM schema guardrails & retry traces'],
+          dlq: ['Dead-Letter Queue', 'Events preserved after upstream 5xx exhaustion or agent circuit-breaker trips'],
+          tester: ['Webhook Tester', 'Send live requests to POST /webhooks/lead and inspect pipeline behavior'],
+        },
+        m_ingested: 'Events ingested',
+        m_dupes: 'Duplicates blocked',
+        m_recoveries: 'Recoveries (Fallback / Retry)',
+        m_p95: 'P95 latency',
+        m_ok_unit: n => `${n} ok`,
+        m_ttl_unit: n => `${n} TTL keys`,
+        m_rec_unit: (f, r) => `${f} fallback · ${r} retries`,
+        m_dlq_unit: n => `${n} in DLQ`,
+        f_all: 'All',
+        f_processed: 'Processed',
+        f_duplicate: 'Duplicate',
+        f_fallback: 'Fallback',
+        f_dlq: 'DLQ',
+        events_count: n => `${n} event${n === 1 ? '' : 's'}`,
+        th_event: 'Event / Source',
+        th_contact: 'Contact',
+        th_outcome: 'Outcome',
+        th_latency: 'Latency',
+        insp_title: 'Trace Inspector',
+        insp_empty: 'Select an event from the log to inspect its execution waterfall and structured payload.',
+        no_events: 'No matching events.',
+        no_recorded: 'No events recorded.',
+        kv_outcome: 'Outcome',
+        kv_dedupe: 'Dedupe key',
+        kv_lat_ret: 'Latency / Retries',
+        kv_sig: 'Signature',
+        retries_fmt: (ms, r) => `${ms} ms · ${r} retries`,
+        sec_waterfall: 'Execution Waterfall',
+        sec_payload: 'Response Payload',
+        dlq_card_title: 'Failed & Circuit-Tripped Events',
+        th_dlq_id: 'DLQ ID',
+        th_source: 'Source',
+        th_reason: 'Failure Reason',
+        th_attempts: 'Attempts',
+        th_status: 'Status',
+        th_action: 'Action',
+        dlq_empty: 'Dead-letter queue is empty.',
+        btn_replay: 'Replay',
+        replayed_label: 'Replayed',
+        pg_presets: 'Scenario Presets',
+        pg_send: 'Send Request',
+        pg_body_label: 'JSON Body',
+        pg_live_res: 'Live Response',
+        status_labels: {
+          processed: 'processed',
+          duplicate_ignored: 'duplicate_ignored',
+          fallback_used: 'fallback_used',
+          dlq: 'dlq',
+          circuit_tripped: 'circuit_tripped',
+          rejected_auth: 'rejected_auth',
+          pending: 'pending',
+          replayed: 'replayed',
+        },
+        step_names: {
+          'HMAC Signature Verify': 'HMAC Signature Verify',
+          'Normalize & Dedupe': 'Normalize & Dedupe',
+          'Agent Loop Guard': 'Agent Loop Guard',
+          'LLM Schema Guard': 'LLM Schema Guard',
+          'CRM Sync (Backoff)': 'CRM Sync (Backoff)',
+        },
+        preset_text: {
+          happy: ['HubSpot Lead (Happy Path)', 'Valid markdown-fenced JSON + 200 OK CRM sync'],
+          duplicate: ['Duplicate Retry Delivery', 'Re-sends existing idempotency key (evt_hs_9012)'],
+          fallback: ['Malformed Claude JSON', 'Triggers deterministic rule fallback instead of crashing'],
+          rate429: ['Upstream 429 Rate Limit', 'Recovers automatically via Retry-After backoff'],
+          outage503: ['Upstream 503 Outage → DLQ', 'Exhausts retries and persists event to Dead-Letter Queue'],
+          loop: ['Agent Loop Circuit Breaker', 'Exceeds max_agent_steps=4 and halts runaway tool loop'],
+        },
+        toast_delivered: s => `Delivered → ${s}`,
+        toast_replayed: (id, s) => `Replayed ${id} → ${s}`,
+        toast_seeded: 'Seeded 6 sample webhook events',
+        toast_cleared: 'Cleared SQLite store',
+        toast_bad_json: m => `Invalid JSON: ${m}`,
+      },
+      zh: {
+        doc_title: 'reliability-kit — 事件日志控制台',
+        nav_obs: '可观测性',
+        nav_logs: '事件日志',
+        nav_dlq: '死信队列',
+        nav_dev: '开发工具',
+        nav_tester: 'Webhook 调试器',
+        nav_docs: 'OpenAPI 文档 ↗',
+        sys_healthy: '服务正常 · v0.2.0',
+        btn_seed: '灌入示例数据',
+        btn_clear: '清空数据',
+        btn_send_test: '发送测试 Webhook',
+        search_ph: '按邮箱、来源或 Trace ID 过滤…',
+        view_titles: {
+          logs: ['事件日志', 'Webhook 接入、联系人去重、LLM Schema 护栏与重试执行链路'],
+          dlq: ['死信队列（DLQ）', '上游 5xx 重试耗尽或 Agent 循环熔断后自动保留的待重放事件'],
+          tester: ['Webhook 调试器', '向 POST /webhooks/lead 发送真实请求并观察流水线防护行为'],
+        },
+        m_ingested: '已接入事件',
+        m_dupes: '已拦截重复请求',
+        m_recoveries: '自动恢复（兜底 / 重试）',
+        m_p95: 'P95 延迟',
+        m_ok_unit: n => `${n} 条成功`,
+        m_ttl_unit: n => `${n} 个有效幂等键`,
+        m_rec_unit: (f, r) => `${f} 次兜底 · ${r} 次重试`,
+        m_dlq_unit: n => `${n} 条待重放`,
+        f_all: '全部',
+        f_processed: '已处理',
+        f_duplicate: '已去重',
+        f_fallback: '规则兜底',
+        f_dlq: '死信队列',
+        events_count: n => `共 ${n} 条事件`,
+        th_event: '事件 / 来源',
+        th_contact: '归一化联系人',
+        th_outcome: '执行结果',
+        th_latency: '耗时',
+        insp_title: '链路详情',
+        insp_empty: '点击左侧任意事件行，查看分阶段耗时瀑布流与结构化响应。',
+        no_events: '暂无匹配事件。',
+        no_recorded: '暂无记录。',
+        kv_outcome: '执行结果',
+        kv_dedupe: '幂等键',
+        kv_lat_ret: '总耗时 / 重试',
+        kv_sig: '签名校验',
+        retries_fmt: (ms, r) => `${ms} ms · 重试 ${r} 次`,
+        sec_waterfall: '流水线阶段耗时',
+        sec_payload: '响应载荷',
+        dlq_card_title: '失败与熔断事件队列',
+        th_dlq_id: '死信 ID',
+        th_source: '来源',
+        th_reason: '失败原因',
+        th_attempts: '尝试次数',
+        th_status: '状态',
+        th_action: '操作',
+        dlq_empty: '死信队列为空。',
+        btn_replay: '重放事件',
+        replayed_label: '已重放',
+        pg_presets: '预设测试场景',
+        pg_send: '发送请求',
+        pg_body_label: 'JSON 请求体',
+        pg_live_res: '实时响应',
+        status_labels: {
+          processed: '已处理',
+          duplicate_ignored: '已去重',
+          fallback_used: '规则兜底',
+          dlq: '进入死信',
+          circuit_tripped: '熔断拦截',
+          rejected_auth: '验签拒绝',
+          pending: '待重放',
+          replayed: '已重放',
+        },
+        step_names: {
+          'HMAC Signature Verify': 'HMAC 签名校验',
+          'Normalize & Dedupe': '归一化与幂等去重',
+          'Agent Loop Guard': 'Agent 循环熔断护栏',
+          'LLM Schema Guard': 'LLM Schema 校验',
+          'CRM Sync (Backoff)': 'CRM 同步（退避重试）',
+        },
+        preset_text: {
+          happy: ['HubSpot 正常进线', '合法 Markdown JSON 提取 + 上游 CRM 200 OK'],
+          duplicate: ['Webhook 重复重试风暴', '重复发送已有幂等键 (evt_hs_9012) 验证拦截'],
+          fallback: ['Claude 输出乱码兜底', '非 JSON 输出自动降级为确定性规则提取'],
+          rate429: ['上游 429 限流退避', '按 Retry-After 头指数退避重试并自动恢复'],
+          outage503: ['上游 503 故障 → 进死信', '重试耗尽后自动持久化至 DLQ 等待重放'],
+          loop: ['Agent 死循环熔断', '超过 max_agent_steps=4 立即终止并入队保护'],
+        },
+        toast_delivered: s => `已投递 → ${s}`,
+        toast_replayed: (id, s) => `已重放 ${id} → ${s}`,
+        toast_seeded: '已灌入 6 条典型生产测试事件',
+        toast_cleared: '已清空 SQLite 存储',
+        toast_bad_json: m => `JSON 格式错误：${m}`,
+      }
+    };
+
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    let currentLang = (urlLang === 'zh' || urlLang === 'en')
+      ? urlLang
+      : (localStorage.getItem('rk_lang') || 'en');
+    let currentView = 'logs';
     let currentFilter = 'all';
     let tracesCache = [];
+    let dlqCache = [];
+    let metricsCache = null;
     let selectedTraceId = null;
+    let selectedPresetId = 'happy';
 
     const PRESETS = [
       {
         id: 'happy',
-        title: 'HubSpot Lead (Happy Path)',
-        desc: 'Valid markdown-fenced JSON + 200 OK CRM sync',
         key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}`,
         body: {
           email: 'alex.rivera@cloudscale.io',
@@ -679,8 +905,6 @@
       },
       {
         id: 'duplicate',
-        title: 'Duplicate Retry Delivery',
-        desc: 'Re-sends existing idempotency key (evt_hs_9012)',
         key: () => 'evt_hs_9012',
         body: {
           email: 'SARAH.CHEN@ACMEOPS.IO ',
@@ -692,8 +916,6 @@
       },
       {
         id: 'fallback',
-        title: 'Malformed Claude JSON',
-        desc: 'Triggers deterministic rule fallback instead of crashing',
         key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}`,
         body: {
           email: 'maya@pipelinehq.com',
@@ -706,8 +928,6 @@
       },
       {
         id: 'rate429',
-        title: 'Upstream 429 Rate Limit',
-        desc: 'Recovers automatically via Retry-After backoff',
         key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}`,
         body: {
           email: 'ops@metricflow.io',
@@ -720,8 +940,6 @@
       },
       {
         id: 'outage503',
-        title: 'Upstream 503 Outage → DLQ',
-        desc: 'Exhausts retries and persists event to Dead-Letter Queue',
         key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}`,
         body: {
           email: 'eng@harborops.co',
@@ -734,8 +952,6 @@
       },
       {
         id: 'loop',
-        title: 'Agent Loop Circuit Breaker',
-        desc: 'Exceeds max_agent_steps=4 and halts runaway tool loop',
         key: () => `evt_agent_${Math.floor(1000 + Math.random() * 9000)}`,
         body: {
           email: 'agent@foundryai.dev',
@@ -748,6 +964,31 @@
       }
     ];
 
+    function t(key) { return I18N[currentLang][key]; }
+    function statusLabel(s) { return I18N[currentLang].status_labels[s] || s; }
+    function stepLabel(name) { return I18N[currentLang].step_names[name] || name; }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('rk_lang', lang);
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = t('doc_title');
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
+      });
+      document.getElementById('search-box').placeholder = t('search_ph');
+      updateViewHeader();
+      renderPresets();
+      if (metricsCache) renderMetrics(metricsCache);
+      renderTraces();
+      renderDlq(dlqCache);
+      if (selectedTraceId) selectTrace(selectedTraceId, false);
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -759,35 +1000,39 @@
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
+    function updateViewHeader() {
+      const [title, sub] = I18N[currentLang].view_titles[currentView];
+      document.getElementById('page-title').textContent = title;
+      document.getElementById('page-sub').textContent = sub;
+    }
+
     function switchView(name) {
+      currentView = name;
       ['logs', 'dlq', 'tester'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('active', v === name);
         document.getElementById(`nav-${v}`).classList.toggle('active', v === name);
       });
-      const titles = {
-        logs: ['Event Logs', 'Webhook ingestion, contact deduplication, LLM schema guardrails & retry traces'],
-        dlq: ['Dead-Letter Queue', 'Events preserved after upstream 5xx exhaustion or agent circuit-breaker trips'],
-        tester: ['Webhook Tester', 'Send live requests to POST /webhooks/lead and inspect pipeline behavior'],
-      };
-      document.getElementById('page-title').textContent = titles[name][0];
-      document.getElementById('page-sub').textContent = titles[name][1];
+      updateViewHeader();
     }
 
-    function initPresets() {
+    function renderPresets() {
       const list = document.getElementById('preset-list');
-      list.innerHTML = PRESETS.map((p, i) => `
-        <button class="preset-item ${i === 0 ? 'active' : ''}" data-pid="${p.id}" onclick="loadPreset('${p.id}')">
-          <div class="preset-title">${escapeHtml(p.title)}</div>
-          <div class="preset-desc">${escapeHtml(p.desc)}</div>
-        </button>
-      `).join('');
-      loadPreset('happy');
+      list.innerHTML = PRESETS.map(p => {
+        const [title, desc] = I18N[currentLang].preset_text[p.id];
+        return `
+          <button class="preset-item ${p.id === selectedPresetId ? 'active' : ''}" data-pid="${p.id}" onclick="loadPreset('${p.id}')">
+            <div class="preset-title">${escapeHtml(title)}</div>
+            <div class="preset-desc">${escapeHtml(desc)}</div>
+          </button>
+        `;
+      }).join('');
     }
 
     function loadPreset(id) {
+      selectedPresetId = id;
       const p = PRESETS.find(x => x.id === id);
       if (!p) return;
-      document.querySelectorAll('.preset-item').forEach(el => el.classList.toggle('active', el.dataset.pid === id));
+      renderPresets();
       document.getElementById('pg-key').value = p.key();
       document.getElementById('pg-body').value = JSON.stringify(p.body, null, 2);
     }
@@ -803,12 +1048,25 @@
         }).then(r => r.json());
         document.getElementById('pg-result-wrap').style.display = 'block';
         document.getElementById('pg-result').textContent = JSON.stringify(res, null, 2);
-        showToast(`Delivered → ${res.status}`);
+        showToast(I18N[currentLang].toast_delivered(statusLabel(res.status)));
         await refreshAll(false);
         if (res.trace_id) selectedTraceId = res.trace_id;
       } catch (err) {
-        showToast(`Invalid JSON: ${err.message}`);
+        showToast(I18N[currentLang].toast_bad_json(err.message));
       }
+    }
+
+    function renderMetrics(metrics) {
+      document.getElementById('cnt-logs').textContent = metrics.total_events;
+      document.getElementById('cnt-dlq').textContent = metrics.dlq_pending;
+      document.getElementById('m-total').textContent = metrics.total_events;
+      document.getElementById('m-processed').textContent = I18N[currentLang].m_ok_unit(metrics.processed);
+      document.getElementById('m-dupes').textContent = metrics.duplicates_blocked;
+      document.getElementById('m-keys').textContent = I18N[currentLang].m_ttl_unit(metrics.active_idempotency_keys);
+      document.getElementById('m-recoveries').textContent = metrics.fallbacks_triggered + metrics.total_retries;
+      document.getElementById('m-rec-detail').textContent = I18N[currentLang].m_rec_unit(metrics.fallbacks_triggered, metrics.total_retries);
+      document.getElementById('m-latency').textContent = `${metrics.p95_latency_ms} ms`;
+      document.getElementById('m-dlq-note').textContent = I18N[currentLang].m_dlq_unit(metrics.dlq_pending);
     }
 
     async function refreshAll(autoSeedIfEmpty = false) {
@@ -823,53 +1081,46 @@
         return refreshAll(false);
       }
 
-      document.getElementById('cnt-logs').textContent = metrics.total_events;
-      document.getElementById('cnt-dlq').textContent = metrics.dlq_pending;
-      document.getElementById('m-total').textContent = metrics.total_events;
-      document.getElementById('m-processed').textContent = `${metrics.processed} ok`;
-      document.getElementById('m-dupes').textContent = metrics.duplicates_blocked;
-      document.getElementById('m-keys').textContent = `${metrics.active_idempotency_keys} TTL keys`;
-      document.getElementById('m-recoveries').textContent = metrics.fallbacks_triggered + metrics.total_retries;
-      document.getElementById('m-rec-detail').textContent = `${metrics.fallbacks_triggered} fallback · ${metrics.total_retries} retries`;
-      document.getElementById('m-latency').textContent = `${metrics.p95_latency_ms} ms`;
-      document.getElementById('m-dlq-note').textContent = `${metrics.dlq_pending} in DLQ`;
-
+      metricsCache = metrics;
       tracesCache = tracesRes.traces || [];
+      dlqCache = dlqRes.items || [];
+
+      renderMetrics(metrics);
       renderTraces();
-      renderDlq(dlqRes.items || []);
+      renderDlq(dlqCache);
 
       if (tracesCache.length > 0) {
         const exists = tracesCache.find(t => t.trace_id === selectedTraceId);
-        selectTrace(exists ? exists.trace_id : tracesCache[0].trace_id);
+        selectTrace(exists ? exists.trace_id : tracesCache[0].trace_id, false);
       } else {
         document.getElementById('insp-id').textContent = '—';
-        document.getElementById('inspector-body').innerHTML = '<div class="sub-line">No events recorded.</div>';
+        document.getElementById('inspector-body').innerHTML = `<div class="sub-line">${escapeHtml(t('no_recorded'))}</div>`;
       }
     }
 
     function renderTraces() {
       const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
       const filtered = q
-        ? tracesCache.filter(t => `${t.trace_id} ${t.source} ${t.email} ${t.status}`.toLowerCase().includes(q))
+        ? tracesCache.filter(x => `${x.trace_id} ${x.source} ${x.email} ${x.status}`.toLowerCase().includes(q))
         : tracesCache;
-      document.getElementById('table-count').textContent = `${filtered.length} event${filtered.length === 1 ? '' : 's'}`;
+      document.getElementById('table-count').textContent = I18N[currentLang].events_count(filtered.length);
       const tbody = document.getElementById('traces-tbody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">No matching events.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('no_events'))}</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.map(t => `
-        <tr class="${t.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${t.trace_id}')">
+      tbody.innerHTML = filtered.map(x => `
+        <tr class="${x.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${x.trace_id}')">
           <td>
-            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(t.source)}</div>
-            <div class="sub-line mono">${escapeHtml(t.trace_id)}</div>
+            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(x.source)}</div>
+            <div class="sub-line mono">${escapeHtml(x.trace_id)}</div>
           </td>
           <td>
-            <div>${escapeHtml(t.email)}</div>
-            <div class="sub-line mono">${escapeHtml(t.phone_e164 || '—')}</div>
+            <div>${escapeHtml(x.email)}</div>
+            <div class="sub-line mono">${escapeHtml(x.phone_e164 || '—')}</div>
           </td>
-          <td><span class="tag ${t.status}"><span class="tag-dot"></span>${escapeHtml(t.status)}</span></td>
-          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;">${t.latency_ms} ms</td>
+          <td><span class="tag ${x.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(x.status))}</span></td>
+          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;">${x.latency_ms} ms</td>
         </tr>
       `).join('');
     }
@@ -877,7 +1128,7 @@
     function renderDlq(items) {
       const tbody = document.getElementById('dlq-tbody');
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="sub-line" style="text-align:center;padding:24px;">Dead-letter queue is empty.</td></tr>';
+        tbody.innerHTML = `<tr><td colspan="6" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('dlq_empty'))}</td></tr>`;
         return;
       }
       tbody.innerHTML = items.map(item => `
@@ -886,30 +1137,30 @@
           <td class="mono" style="font-size:12px;">${escapeHtml(item.source)}</td>
           <td style="max-width:340px;color:#52525b;">${escapeHtml(item.reason)}</td>
           <td class="mono">${item.attempts}</td>
-          <td><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(item.status)}</span></td>
+          <td><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></td>
           <td style="text-align:right;">
             ${item.status === 'pending'
-              ? `<button class="btn primary sm" onclick="replayDlq('${item.dlq_id}')">Replay</button>`
-              : `<span class="sub-line mono">Replayed</span>`}
+              ? `<button class="btn primary sm" onclick="replayDlq('${item.dlq_id}')">${escapeHtml(t('btn_replay'))}</button>`
+              : `<span class="sub-line mono">${escapeHtml(t('replayed_label'))}</span>`}
           </td>
         </tr>
       `).join('');
     }
 
-    function selectTrace(traceId) {
+    function selectTrace(traceId, rerenderTable = true) {
       selectedTraceId = traceId;
-      const t = tracesCache.find(x => x.trace_id === traceId);
-      if (!t) return;
-      renderTraces();
-      document.getElementById('insp-id').textContent = t.trace_id;
+      const item = tracesCache.find(x => x.trace_id === traceId);
+      if (!item) return;
+      if (rerenderTable) renderTraces();
+      document.getElementById('insp-id').textContent = item.trace_id;
 
-      const maxSpan = Math.max(0.5, ...t.steps.map(s => s.duration_ms || 0.05));
-      const wfHtml = t.steps.map(s => {
+      const maxSpan = Math.max(0.5, ...item.steps.map(s => s.duration_ms || 0.05));
+      const wfHtml = item.steps.map(s => {
         const pct = Math.max(6, Math.min(100, (s.duration_ms / maxSpan) * 100));
         return `
           <div class="wf-item">
             <div class="wf-top">
-              <span class="wf-name">${escapeHtml(s.name)}</span>
+              <span class="wf-name">${escapeHtml(stepLabel(s.name))}</span>
               <span class="wf-ms">${s.duration_ms} ms</span>
             </div>
             <div class="wf-track"><div class="wf-bar ${s.status}" style="width:${pct}%"></div></div>
@@ -920,15 +1171,15 @@
 
       document.getElementById('inspector-body').innerHTML = `
         <div class="kv-list">
-          <div class="kv-row"><span class="kv-k">Outcome</span><span class="tag ${t.status}"><span class="tag-dot"></span>${escapeHtml(t.status)}</span></div>
-          <div class="kv-row"><span class="kv-k">Dedupe key</span><span class="kv-v">${escapeHtml(t.dedupe_key)}</span></div>
-          <div class="kv-row"><span class="kv-k">Latency / Retries</span><span class="kv-v">${t.latency_ms} ms · ${t.retry_attempts} retries</span></div>
-          <div class="kv-row"><span class="kv-k">Signature</span><span class="kv-v">${escapeHtml(t.signature_status)}</span></div>
+          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_outcome'))}</span><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></div>
+          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_dedupe'))}</span><span class="kv-v">${escapeHtml(item.dedupe_key)}</span></div>
+          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_lat_ret'))}</span><span class="kv-v">${escapeHtml(I18N[currentLang].retries_fmt(item.latency_ms, item.retry_attempts))}</span></div>
+          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_sig'))}</span><span class="kv-v">${escapeHtml(item.signature_status)}</span></div>
         </div>
-        <div class="sec-head">Execution Waterfall</div>
+        <div class="sec-head">${escapeHtml(t('sec_waterfall'))}</div>
         <div class="wf-list">${wfHtml}</div>
-        <div class="sec-head">Response Payload</div>
-        <pre class="code-block">${escapeHtml(JSON.stringify(t.result, null, 2))}</pre>
+        <div class="sec-head">${escapeHtml(t('sec_payload'))}</div>
+        <pre class="code-block">${escapeHtml(JSON.stringify(item.result, null, 2))}</pre>
       `;
     }
 
@@ -940,24 +1191,25 @@
 
     async function replayDlq(dlqId) {
       const res = await fetch(`/api/dlq/${encodeURIComponent(dlqId)}/replay`, { method: 'POST' }).then(r => r.json());
-      showToast(`Replayed ${dlqId} → ${res.result.status}`);
+      showToast(I18N[currentLang].toast_replayed(dlqId, statusLabel(res.result.status)));
       await refreshAll(false);
     }
 
     async function seedScenarios() {
       await fetch('/api/demo/seed', { method: 'POST' });
-      showToast('Seeded 6 sample webhook events');
+      showToast(t('toast_seeded'));
       await refreshAll(false);
     }
 
     async function resetStore() {
       await fetch('/api/demo/reset', { method: 'POST' });
       selectedTraceId = null;
-      showToast('Cleared SQLite store');
+      showToast(t('toast_cleared'));
       await refreshAll(false);
     }
 
-    initPresets();
+    loadPreset('happy');
+    setLang(currentLang);
     refreshAll(true);
   </script>
 </body>
