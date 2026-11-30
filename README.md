@@ -1,25 +1,21 @@
 # python-api-agent-reliability-kit
 
-A production-oriented **Python & FastAPI** reliability layer and live observability console addressing the most common failure modes in **CRM/webhook integrations, n8n/Make pipelines, and LLM agent workflows**.
+A self-hosted **Webhook & AI Automation Reliability Gateway** built with **Python, FastAPI, and SQLite (WAL)**. Deploy it in front of **n8n, HubSpot, Stripe, Slack, or custom backend APIs** to stop duplicate webhook writes, survive upstream `429`/`503` storms, guard LLM structured outputs, and replay failed deliveries from a clean web console.
 
-![Reliability Ops Console](./docs/dashboard-preview.png)
-
-> **Zero external keys required**: Runs locally out of the box with **SQLite (WAL mode)** persistence, an interactive **Fault Injection & Webhook Simulator**, span-level trace waterfalls, and one-click **Dead-Letter Queue (DLQ) replay**.
+![Event Logs & Trace Inspector](./docs/dashboard-preview.png)
 
 ---
 
-## Core Engineering Primitives
+## Why Teams Deploy This
 
-1. **HMAC-SHA256 Webhook Verification (`reliability_kit/security.py`)**
-   - Constant-time signature verification (`hmac.compare_digest`) matching Stripe, HubSpot, and n8n webhook signing patterns.
-2. **Persistent Idempotency & Contact Normalization (`reliability_kit/idempotency.py`, `storage.py`)**
-   - Prevents duplicate CRM/database writes during webhook retry storms via SQLite WAL TTL keys, email canonicalization, and E.164 phone fingerprinting.
-3. **429 / 5xx Exponential Backoff Client (`reliability_kit/retry.py`)**
-   - Async `httpx` retry wrapper respecting upstream `Retry-After` headers with bounded exponential backoff and jitter.
-4. **LLM Structured-Output Guardrail & Loop Circuit Breaker (`reliability_kit/llm_guard.py`)**
-   - Strips markdown code fences (` ```json `), validates strict Pydantic schemas, falls back deterministically on malformed LLM responses, and halts runaway agent tool loops when `max_steps` is exceeded.
-5. **Dead-Letter Queue (DLQ) & Live Observability Console (`reliability_kit/app.py`, `static/index.html`)**
-   - Automatically captures events exhausted by upstream `503` outages or circuit-breaker trips into SQLite DLQ with one-click replay (`POST /api/dlq/{dlq_id}/replay`) and per-span execution timing.
+- **Multi-Route HTTP(S) Webhook Relay (`/ingest/{slug}`)** — Create and manage routes from the UI with per-route destination URLs, upstream auth headers, HMAC-SHA256 signing secrets, retry budgets, and idempotency TTLs.
+- **Persistent Deduplication (SQLite WAL)** — Eliminates duplicate CRM/database rows during webhook retry storms using `X-Idempotency-Key` or normalized email + E.164 phone fingerprinting.
+- **429 / 5xx Exponential Backoff** — Real `httpx.AsyncClient` forwarder respecting upstream `Retry-After` headers with bounded retries and jitter.
+- **Live LLM Extraction + Deterministic Fallback** — Connects to any OpenAI-compatible API (**Google AI Studio / Gemini, DeepSeek, OpenAI, OpenRouter, or local Ollama**), strips markdown fences, validates strict Pydantic schemas, and falls back deterministically if the model errors or outputs invalid JSON.
+- **Dead-Letter Queue (DLQ) & Bulk Replay** — Automatically captures exhausted `5xx` outages and runaway agent circuit-breaker trips into SQLite DLQ with single or one-click bulk replay.
+- **Built-in Developer Console (EN / 中文)** — Clean light-mode UI with live Event Logs, Span Waterfall Inspector, Routes Manager, DLQ Replay, Webhook Tester, CSV/JSON export, and Settings.
+
+![Routes & Targets Manager](./docs/routes-preview.png)
 
 ---
 
@@ -27,16 +23,46 @@ A production-oriented **Python & FastAPI** reliability layer and live observabil
 
 ```mermaid
 flowchart LR
-    W["Incoming Webhook\n(HubSpot / Stripe / n8n)"] --> S["1. HMAC-SHA256\nVerify"]
-    S --> D["2. Email/E.164 Normalize\n& SQLite Idempotency"]
+    W["HubSpot / Stripe / n8n\nPOST /ingest/{route}"] --> S["1. Per-Route\nHMAC-SHA256 Verify"]
+    S --> D["2. Email/E.164 Normalize\n& SQLite WAL Idempotency"]
     D -->|Duplicate| IGN["200 duplicate_ignored"]
     D -->|New| CB["3. Agent Loop\nCircuit Breaker"]
-    CB -->|Exceeded| DLQ["Dead-Letter Queue\n(SQLite + Replay API)"]
-    CB --> LLM["4. LLM Schema Guard\n+ Deterministic Fallback"]
-    LLM --> CRM["5. Upstream CRM Sync\n(429/5xx Backoff)"]
-    CRM -->|5xx Exhausted| DLQ
-    CRM -->|200 OK| OK["200 processed\n+ Span Trace Stored"]
+    CB -->|Exceeded| DLQ["Dead-Letter Queue\n(Single & Bulk Replay)"]
+    CB --> LLM["4. Live LLM Schema Guard\n+ Deterministic Fallback"]
+    LLM --> FWD["5. Real HTTP(S) Forwarder\n(429/5xx Backoff)"]
+    FWD -->|5xx Exhausted| DLQ
+    FWD -->|2xx OK| OK["200 processed\n+ Span Trace Stored"]
 ```
+
+---
+
+## Quick Start
+
+### Option A: Docker Compose (Recommended for Production)
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
+- **Web Console (EN default, 中文 toggle top-right)**: `http://localhost:8000`
+- **Ingest Endpoint**: `POST http://localhost:8000/ingest/<route-slug>`
+- **OpenAPI Docs**: `http://localhost:8000/docs`
+
+### Option B: Run Locally with Python
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -v
+uvicorn reliability_kit.app:app --reload --port 8000
+```
+
+---
+
+## n8n Integration
+
+Import [`examples/n8n-reliability-bridge.json`](./examples/n8n-reliability-bridge.json) directly into n8n to route inbound webhooks through `/ingest/n8n-crm-bridge`, automatically skipping duplicate retries and passing normalized contacts + structured LLM intent downstream.
 
 ---
 
@@ -45,47 +71,31 @@ flowchart LR
 ```text
 python-api-agent-reliability-kit/
 ├── reliability_kit/
-│   ├── app.py             # FastAPI service, pipeline orchestration, DLQ replay & dashboard
-│   ├── storage.py         # Thread-safe SQLite (WAL) store for idempotency, traces & DLQ
+│   ├── app.py             # FastAPI gateway, multi-route ingest, CRUD, DLQ replay & CSV/JSON export
+│   ├── forwarder.py       # Real async HTTP(S) forwarder with 429/5xx backoff + local test sinks
+│   ├── llm_client.py      # OpenAI-compatible LLM client (Gemini/DeepSeek/OpenAI) + fallback
+│   ├── storage.py         # Thread-safe SQLite (WAL) store for routes, settings, traces & DLQ
 │   ├── security.py        # Constant-time HMAC-SHA256 webhook signature verification
 │   ├── idempotency.py     # Email/E.164 phone normalization & contact fingerprinting
 │   ├── retry.py           # Async exponential backoff + Retry-After support
 │   ├── llm_guard.py       # JSON fence stripping, Pydantic validation & StepCircuitBreaker
-│   └── static/index.html  # Live Event Logs, DLQ & Webhook Tester UI (zero build step)
+│   └── static/index.html  # Multi-page EN/中文 Developer Console (zero build step)
+├── examples/
+│   └── n8n-reliability-bridge.json
 ├── tests/
 │   └── test_reliability.py
-├── docs/
-│   └── dashboard-preview.png
+├── docker-compose.yml
 ├── Dockerfile
+├── .env.example
 └── pyproject.toml
 ```
 
 ---
 
-## Quick Start
+## Verified Test Suite (`pytest -v`)
 
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest -v
-```
-
-### Run the Live Service & Ops Console
-
-```bash
-uvicorn reliability_kit.app:app --reload --port 8000
-```
-
-Open **`http://127.0.0.1:8000/`** in your browser to use the **Reliability Ops Console** (automatically seeds 6 realistic scenarios on first boot — Happy Path, Duplicate Retry Storm, Corrupted Claude JSON Fallback, Upstream 429 Backoff, Upstream 503 → DLQ, and Agent Loop Circuit Breaker).
-
-Interactive API docs are available at **`http://127.0.0.1:8000/docs`**.
-
----
-
-## Verified Test Coverage (`pytest -v`)
-
-- **Idempotency & Deduplication**: Duplicate webhook deliveries with identical `X-Idempotency-Key` or normalized contact fingerprints return `duplicate_ignored`.
-- **HMAC-SHA256 Auth**: Missing or tampered `X-Webhook-Signature` headers return `401 Unauthorized` when `WEBHOOK_SIGNING_SECRET` is configured.
-- **429 Backoff**: Upstream `429 Too Many Requests` with `Retry-After` recovers within bounded retries.
-- **503 → DLQ → Replay**: Exhausted upstream outages route cleanly into SQLite DLQ and recover on `POST /api/dlq/{dlq_id}/replay`.
-- **LLM Guardrails & Circuit Breaker**: Markdown-fenced JSON parses cleanly, malformed text triggers deterministic fallback, and runaway agent loops trip `LoopBudgetExceededError`.
+10 automated tests verify:
+- Real `httpx` HTTP forwarding with `Authorization` header propagation and `429 Retry-After` recovery
+- Live OpenAI-compatible LLM extraction (verified against Google AI Studio `models/gemini-flash-lite-latest`) + deterministic fallback on `500`/malformed responses
+- Multi-route CRUD (`/api/routes`), per-route HMAC-SHA256 verification (`401` on tamper), and route disable (`403`)
+- SQLite WAL idempotency deduplication, DLQ single & bulk replay, CSV/JSON trace export, and API key masking

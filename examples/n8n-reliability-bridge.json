@@ -1,0 +1,164 @@
+{
+  "name": "Reliability Gateway -> CRM Lead Router",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-crm-lead",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook-in",
+      "name": "Inbound Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://reliability-gateway:8000/ingest/n8n-crm-bridge",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Idempotency-Key",
+              "value": "={{ $json.headers['x-idempotency-key'] || $json.body.event_id || $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ email: $json.body.email, phone: $json.body.phone || '', message: $json.body.message || '', source: 'n8n_workflow' }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "node-gateway",
+      "name": "Reliability Gateway (Dedupe + LLM Guard)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equals",
+              "value2": "processed"
+            }
+          ]
+        }
+      },
+      "id": "node-if-processed",
+      "name": "Is New Processed Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "crm_action",
+              "value": "upsert_contact"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.data.email }}"
+            },
+            {
+              "name": "phone_e164",
+              "value": "={{ $json.data.phone_e164 }}"
+            },
+            {
+              "name": "intent",
+              "value": "={{ $json.data.extraction.intent }}"
+            },
+            {
+              "name": "urgency",
+              "value": "={{ $json.data.extraction.urgency }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-crm-upsert",
+      "name": "Prepare CRM Upsert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 220]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "ignored_reason",
+              "value": "={{ $json.status }}"
+            },
+            {
+              "name": "dedupe_key",
+              "value": "={{ $json.dedupe_key }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-ignore",
+      "name": "Skip Duplicate / DLQ Logged",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 400]
+    }
+  ],
+  "connections": {
+    "Inbound Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Reliability Gateway (Dedupe + LLM Guard)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reliability Gateway (Dedupe + LLM Guard)": {
+      "main": [
+        [
+          {
+            "node": "Is New Processed Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Processed Lead?": {
+      "main": [
+        [
+          {
+            "node": "Prepare CRM Upsert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Duplicate / DLQ Logged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

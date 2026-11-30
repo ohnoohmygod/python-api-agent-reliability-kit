@@ -14,7 +14,6 @@
       --text: #09090b;
       --text-2: #3f3f46;
       --muted: #71717a;
-      --faint: #a1a1aa;
       --ink: #18181b;
       --ink-hover: #27272a;
       --ok-bg: #ecfdf5;
@@ -44,11 +43,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      display: grid;
-      grid-template-columns: 224px 1fr;
-      min-height: 100vh;
-    }
+    .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
 
     /* Sidebar */
     .sidebar {
@@ -82,7 +77,7 @@
       font-weight: 600;
       flex-shrink: 0;
     }
-    .ws-name { font-weight: 600; font-size: 13px; color: var(--text); letter-spacing: -0.01em; }
+    .ws-name { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
     .ws-env { font-size: 11px; color: var(--muted); font-family: var(--mono); }
 
     .nav-group-label {
@@ -158,28 +153,23 @@
     }
     .text-btn:hover { color: var(--text); text-decoration: underline; }
 
-    /* Main Column */
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    /* Main */
+    .main { display: flex; flex-direction: column; min-width: 0; }
     .header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 28px;
+      padding: 15px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
-    .page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .page-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
     .page-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
-
     .header-actions { display: flex; align-items: center; gap: 8px; }
-    .search-input {
+
+    .search-input, .select-input {
       height: 32px;
-      width: 220px;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0 10px;
@@ -189,7 +179,8 @@
       background: var(--bg);
       outline: none;
     }
-    .search-input:focus { border-color: #a1a1aa; background: var(--surface); }
+    .search-input { width: 210px; }
+    .search-input:focus, .select-input:focus { border-color: #a1a1aa; background: var(--surface); }
 
     .lang-switch {
       display: inline-flex;
@@ -236,22 +227,16 @@
       white-space: nowrap;
     }
     .btn:hover { background: var(--bg); border-color: #d4d4d8; }
-    .btn.primary {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
     .btn.primary:hover { background: var(--ink-hover); }
-    .btn.sm { height: 26px; padding: 0 9px; font-size: 11px; }
+    .btn.danger { color: var(--err-fg); border-color: #fecaca; background: #fff; }
+    .btn.danger:hover { background: var(--err-bg); }
+    .btn.sm { height: 26px; padding: 0 9px; font-size: 11.5px; }
+    .btn.active-toggle { background: var(--ok-bg); color: var(--ok-fg); border-color: #a7f3d0; }
 
-    /* Content */
-    .content {
-      padding: 20px 28px 32px;
-      max-width: 1360px;
-      width: 100%;
-    }
+    .content { padding: 20px 28px 36px; max-width: 1380px; width: 100%; }
 
-    /* Compact Metric Strip */
+    /* Metrics Strip */
     .metrics-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -261,29 +246,16 @@
       margin-bottom: 18px;
       overflow: hidden;
     }
-    .metric-cell {
-      padding: 13px 18px;
-      border-right: 1px solid var(--border);
-    }
+    .metric-cell { padding: 13px 18px; border-right: 1px solid var(--border); }
     .metric-cell:last-child { border-right: none; }
     .metric-label { font-size: 12px; color: var(--muted); font-weight: 450; }
     .metric-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-    .metric-val {
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
+    .metric-val { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .metric-note { font-size: 11px; color: var(--muted); font-family: var(--mono); }
 
-    /* Split Panel */
-    .split {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 16px;
-      align-items: start;
-    }
+    /* Cards & Split */
+    .split { display: grid; grid-template-columns: 1.38fr 1fr; gap: 16px; align-items: start; }
+    .split-even { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -297,7 +269,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .seg-group {
       display: inline-flex;
       background: var(--sidebar);
@@ -309,9 +284,9 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 450;
-      padding: 3px 9px;
+      padding: 3px 7px;
       border-radius: 4px;
       cursor: pointer;
       font-family: var(--sans);
@@ -334,11 +309,7 @@
       border-bottom: 1px solid var(--border);
       background: #fcfcfd;
     }
-    td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      vertical-align: middle;
-    }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
     tbody tr { cursor: pointer; }
     tbody tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: #fafafa; }
@@ -347,7 +318,7 @@
     .mono { font-family: var(--mono); }
     .sub-line { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    /* Understated Status Tags */
+    /* Tags */
     .tag {
       display: inline-flex;
       align-items: center;
@@ -360,10 +331,10 @@
       white-space: nowrap;
     }
     .tag-dot { width: 5px; height: 5px; border-radius: 50%; }
-    .tag.processed, .tag.replayed { background: var(--ok-bg); color: var(--ok-fg); }
-    .tag.processed .tag-dot, .tag.replayed .tag-dot { background: var(--ok-dot); }
-    .tag.duplicate_ignored { background: var(--info-bg); color: var(--info-fg); }
-    .tag.duplicate_ignored .tag-dot { background: var(--info-dot); }
+    .tag.processed, .tag.replayed, .tag.active { background: var(--ok-bg); color: var(--ok-fg); }
+    .tag.processed .tag-dot, .tag.replayed .tag-dot, .tag.active .tag-dot { background: var(--ok-dot); }
+    .tag.duplicate_ignored, .tag.paused { background: var(--info-bg); color: var(--info-fg); }
+    .tag.duplicate_ignored .tag-dot, .tag.paused .tag-dot { background: var(--info-dot); }
     .tag.fallback_used { background: var(--warn-bg); color: var(--warn-fg); }
     .tag.fallback_used .tag-dot { background: var(--warn-dot); }
     .tag.dlq, .tag.circuit_tripped, .tag.pending, .tag.rejected_auth { background: var(--err-bg); color: var(--err-fg); }
@@ -377,15 +348,10 @@
       align-items: center;
       justify-content: space-between;
     }
-    .inspector-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .inspector-title { font-size: 13px; font-weight: 600; }
     .inspector-body { padding: 16px; }
 
-    .kv-list {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
+    .kv-list { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
     .kv-row {
       display: flex;
       justify-content: space-between;
@@ -393,10 +359,11 @@
       padding: 7px 11px;
       border-bottom: 1px solid var(--border-subtle);
       font-size: 12px;
+      gap: 12px;
     }
     .kv-row:last-child { border-bottom: none; }
-    .kv-k { color: var(--muted); }
-    .kv-v { font-family: var(--mono); color: var(--text); font-size: 11.5px; }
+    .kv-k { color: var(--muted); white-space: nowrap; }
+    .kv-v { font-family: var(--mono); color: var(--text); font-size: 11.5px; text-align: right; word-break: break-all; }
 
     .sec-head {
       font-size: 11px;
@@ -406,25 +373,18 @@
       letter-spacing: 0.04em;
       margin: 16px 0 8px;
     }
-
-    /* Clean Waterfall */
     .wf-list { display: flex; flex-direction: column; gap: 9px; }
     .wf-item { display: flex; flex-direction: column; gap: 4px; }
     .wf-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
-    .wf-name { font-weight: 500; color: var(--text); }
+    .wf-name { font-weight: 500; }
     .wf-ms { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .wf-track {
-      height: 5px;
-      background: #f4f4f5;
-      border-radius: 3px;
-      overflow: hidden;
-    }
+    .wf-track { height: 5px; background: #f4f4f5; border-radius: 3px; overflow: hidden; }
     .wf-bar { height: 100%; border-radius: 3px; background: var(--ink); }
     .wf-bar.ok { background: #18181b; }
     .wf-bar.warn { background: #d97706; }
     .wf-bar.skipped { background: #a1a1aa; }
     .wf-bar.error { background: #dc2626; }
-    .wf-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .wf-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
 
     pre.code-block {
       background: #fafafa;
@@ -435,7 +395,7 @@
       font-size: 11.5px;
       color: var(--text-2);
       overflow-x: auto;
-      max-height: 210px;
+      max-height: 220px;
       line-height: 1.55;
     }
 
@@ -443,8 +403,31 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Playground */
-    .pg-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    /* Forms */
+    .form-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: #a1a1aa; background: var(--surface); }
+    .field textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .input-with-btn { display: flex; gap: 6px; }
+    .input-with-btn input { flex: 1; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+    .check-row input { width: auto; }
+
+    /* Presets */
+    .pg-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
     .preset-item {
       width: 100%;
       text-align: left;
@@ -459,19 +442,6 @@
     .preset-item.active { background: #f4f4f5; }
     .preset-title { font-weight: 550; font-size: 12.5px; color: var(--text); }
     .preset-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .form-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
-    .field input, .field textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text);
-      background: var(--bg);
-    }
-    .field textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
 
     .toast {
       position: fixed;
@@ -500,7 +470,7 @@
         <div class="ws-mark">rk</div>
         <div>
           <div class="ws-name">reliability-kit</div>
-          <div class="ws-env">local · sqlite-wal</div>
+          <div class="ws-env">gateway · sqlite-wal</div>
         </div>
       </div>
 
@@ -512,6 +482,13 @@
         </span>
         <span class="nav-count" id="cnt-logs">0</span>
       </button>
+      <button class="nav-item" id="nav-routes" onclick="switchView('routes')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h5a4 4 0 0 1 4 4v5"/></svg>
+          <span data-i18n="nav_routes">Routes &amp; Targets</span>
+        </span>
+        <span class="nav-count" id="cnt-routes">0</span>
+      </button>
       <button class="nav-item" id="nav-dlq" onclick="switchView('dlq')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
@@ -520,11 +497,17 @@
         <span class="nav-count alert" id="cnt-dlq">0</span>
       </button>
 
-      <div class="nav-group-label" style="margin-top:8px;" data-i18n="nav_dev">Developer Tools</div>
+      <div class="nav-group-label" style="margin-top:8px;" data-i18n="nav_dev">Tools &amp; Config</div>
       <button class="nav-item" id="nav-tester" onclick="switchView('tester')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span data-i18n="nav_tester">Webhook Tester</span>
+        </span>
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="switchView('settings')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="nav_settings">Settings</span>
         </span>
       </button>
       <a class="nav-item" href="/docs" target="_blank">
@@ -535,11 +518,11 @@
       </a>
 
       <div class="sidebar-footer">
-        <div class="sys-status"><span class="status-dot"></span><span data-i18n="sys_healthy">Service healthy · v0.2.0</span></div>
+        <div class="sys-status"><span class="status-dot"></span><span data-i18n="sys_healthy">Service healthy · v0.3.0</span></div>
         <div class="footer-links">
           <button class="text-btn" onclick="seedScenarios()" data-i18n="btn_seed">Seed sample data</button>
           <span style="color:#d4d4d8">·</span>
-          <button class="text-btn" onclick="resetStore()" data-i18n="btn_clear">Clear store</button>
+          <button class="text-btn" onclick="resetStore()" data-i18n="btn_clear">Clear logs</button>
         </div>
       </div>
     </aside>
@@ -549,7 +532,7 @@
       <header class="header">
         <div>
           <h1 class="page-title" id="page-title">Event Logs</h1>
-          <p class="page-sub" id="page-sub">Webhook ingestion, contact deduplication, LLM schema guardrails &amp; retry traces</p>
+          <p class="page-sub" id="page-sub">Webhook ingestion, deduplication, LLM schema guardrails &amp; retry traces</p>
         </div>
         <div class="header-actions">
           <input class="search-input" id="search-box" type="text" placeholder="Filter by email, source, trace ID…" oninput="renderTraces()" />
@@ -598,19 +581,25 @@
           <div class="split">
             <div class="card">
               <div class="card-toolbar">
-                <div class="seg-group" id="filter-tabs">
-                  <button class="seg-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="f_all">All</button>
-                  <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')" data-i18n="f_processed">Processed</button>
-                  <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')" data-i18n="f_duplicate">Duplicate</button>
-                  <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Fallback</button>
-                  <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">DLQ</button>
+                <div class="toolbar-left">
+                  <div class="seg-group" id="filter-tabs">
+                    <button class="seg-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="f_all">All</button>
+                    <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')" data-i18n="f_processed">Processed</button>
+                    <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')" data-i18n="f_duplicate">Duplicate</button>
+                    <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Fallback</button>
+                    <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">DLQ</button>
+                  </div>
+                  <select class="select-input" id="route-filter" style="height:28px;font-size:11.5px;" onchange="setRouteFilter(this.value)"></select>
                 </div>
-                <span class="sub-line mono" id="table-count">0 events</span>
+                <div class="toolbar-right">
+                  <button class="btn sm" id="btn-live" onclick="toggleAutoRefresh()" data-i18n="btn_live_off">Auto-refresh: Off</button>
+                  <a class="btn sm" href="/api/traces/export?format=csv" data-i18n="btn_export_csv">Export CSV</a>
+                </div>
               </div>
               <table>
                 <thead>
                   <tr>
-                    <th data-i18n="th_event">Event / Source</th>
+                    <th data-i18n="th_event">Route / Source</th>
                     <th data-i18n="th_contact">Contact</th>
                     <th data-i18n="th_outcome">Outcome</th>
                     <th style="text-align:right" data-i18n="th_latency">Latency</th>
@@ -632,18 +621,103 @@
           </div>
         </section>
 
-        <!-- VIEW 2: Dead-Letter Queue -->
+        <!-- VIEW 2: Routes & Targets -->
+        <section class="view" id="view-routes">
+          <div class="split-even">
+            <div class="card">
+              <div class="card-toolbar">
+                <span style="font-weight:550;font-size:13px;" data-i18n="rt_list_title">Configured Webhook Routes</span>
+                <button class="btn sm" onclick="newRouteForm()" data-i18n="rt_new">+ New route</button>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="rt_col_route">Route / Ingest URL</th>
+                    <th data-i18n="rt_col_dest">Destination</th>
+                    <th data-i18n="rt_col_status">Status</th>
+                    <th style="text-align:right" data-i18n="rt_col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="routes-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="card">
+              <div class="inspector-head">
+                <span class="inspector-title" id="rt-form-title" data-i18n="rt_form_create">Create / Edit Route</span>
+                <button class="btn sm danger" id="rt-delete-btn" style="display:none;" onclick="deleteCurrentRoute()" data-i18n="btn_delete">Delete</button>
+              </div>
+              <div class="form-pad">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="rt_slug">Route Slug</label>
+                    <input id="rt-slug" type="text" placeholder="e.g. hubspot-leads" />
+                    <div class="field-hint mono" id="rt-url-preview">POST /ingest/hubspot-leads</div>
+                  </div>
+                  <div class="field">
+                    <label data-i18n="rt_name">Display Name</label>
+                    <input id="rt-name" type="text" placeholder="HubSpot Lead Sync" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="rt_dest_url">Destination HTTP(S) URL</label>
+                  <input id="rt-dest" type="text" placeholder="https://n8n.yourdomain.com/webhook/leads" />
+                  <div class="field-hint" data-i18n="rt_dest_hint">Any real n8n, Slack, HubSpot, or API URL (or internal://sink/ok for local testing)</div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="rt_auth">Upstream Auth Header (Optional)</label>
+                    <input id="rt-auth" type="text" placeholder="Bearer sk-..." />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="rt_source">Source Label</label>
+                    <input id="rt-source" type="text" placeholder="hubspot_webhook" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="rt_secret">HMAC-SHA256 Signing Secret (Optional)</label>
+                  <div class="input-with-btn">
+                    <input id="rt-secret" type="text" placeholder="Leave blank to disable signature check" />
+                    <button class="btn sm" type="button" onclick="generateRouteSecret()" data-i18n="rt_gen_secret">Generate</button>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="rt_retries">Max Retry Attempts</label>
+                    <input id="rt-retries" type="number" min="1" max="10" value="3" />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="rt_ttl">Idempotency TTL (sec)</label>
+                    <input id="rt-ttl" type="number" min="10" max="604800" value="3600" />
+                  </div>
+                </div>
+                <div style="display:flex;gap:18px;padding:4px 0;">
+                  <label class="check-row"><input type="checkbox" id="rt-llm" checked /><span data-i18n="rt_enable_llm">Enable LLM extraction &amp; fallback</span></label>
+                  <label class="check-row"><input type="checkbox" id="rt-enabled" checked /><span data-i18n="rt_enabled">Route active</span></label>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+                  <button class="btn" onclick="copyRouteCurl()" data-i18n="rt_copy_curl">Copy curl</button>
+                  <button class="btn primary" onclick="saveRoute()" data-i18n="btn_save_route">Save route</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: Dead-Letter Queue -->
         <section class="view" id="view-dlq">
           <div class="card">
             <div class="card-toolbar">
               <span style="font-weight:550;font-size:13px;" data-i18n="dlq_card_title">Failed &amp; Circuit-Tripped Events</span>
-              <span class="sub-line mono">POST /api/dlq/{dlq_id}/replay</span>
+              <div class="toolbar-right">
+                <button class="btn primary sm" onclick="replayAllDlq()" data-i18n="dlq_replay_all">Replay All Pending</button>
+              </div>
             </div>
             <table>
               <thead>
                 <tr>
                   <th data-i18n="th_dlq_id">DLQ ID</th>
-                  <th data-i18n="th_source">Source</th>
+                  <th data-i18n="th_source">Route / Source</th>
                   <th data-i18n="th_reason">Failure Reason</th>
                   <th data-i18n="th_attempts">Attempts</th>
                   <th data-i18n="th_status">Status</th>
@@ -655,7 +729,7 @@
           </div>
         </section>
 
-        <!-- VIEW 3: Webhook Tester -->
+        <!-- VIEW 4: Webhook Tester -->
         <section class="view" id="view-tester">
           <div class="pg-grid">
             <div class="card">
@@ -664,7 +738,10 @@
             </div>
             <div class="card">
               <div class="card-toolbar">
-                <span class="mono" style="font-size:12px;font-weight:550;">POST /webhooks/lead</span>
+                <div class="toolbar-left">
+                  <span class="mono" style="font-size:12px;font-weight:550;">POST /ingest/</span>
+                  <select class="select-input" id="pg-route" style="height:26px;font-family:var(--mono);font-size:11.5px;"></select>
+                </div>
                 <button class="btn primary sm" onclick="sendCustomWebhook()" data-i18n="pg_send">Send Request</button>
               </div>
               <div class="form-pad">
@@ -684,6 +761,60 @@
             </div>
           </div>
         </section>
+
+        <!-- VIEW 5: Settings -->
+        <section class="view" id="view-settings">
+          <div class="split-even">
+            <div class="card">
+              <div class="inspector-head">
+                <span class="inspector-title" data-i18n="set_llm_title">LLM Extraction Provider (OpenAI-Compatible)</span>
+                <span class="tag active" id="set-llm-badge" style="display:none;"><span class="tag-dot"></span><span data-i18n="set_configured">Configured</span></span>
+              </div>
+              <div class="form-pad">
+                <div class="field">
+                  <label data-i18n="set_base_url">API Base URL</label>
+                  <input id="set-base-url" type="text" placeholder="https://api.openai.com/v1" />
+                  <div class="field-hint" data-i18n="set_base_hint">Works with OpenAI, DeepSeek (https://api.deepseek.com/v1), OpenRouter, or local Ollama</div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="set_model">Model Name</label>
+                    <input id="set-model" type="text" placeholder="gpt-4o-mini / deepseek-chat" />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="set_timeout">Timeout (sec)</label>
+                    <input id="set-timeout" type="number" min="2" max="60" value="10" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="set_api_key">API Key</label>
+                  <input id="set-api-key" type="password" placeholder="Leave blank to keep existing or use deterministic fallback" />
+                  <div class="field-hint mono" id="set-key-hint"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
+                  <button class="btn" onclick="testLlmSettings()" data-i18n="set_test_btn">Test Connection</button>
+                  <button class="btn primary" onclick="saveSettings()" data-i18n="set_save_btn">Save Settings</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="inspector-head">
+                <span class="inspector-title" data-i18n="set_guide_title">Production Deployment Quick Guide</span>
+              </div>
+              <div class="form-pad">
+                <p style="font-size:12.5px;color:var(--text-2);" data-i18n="set_guide_p1">
+                  Point HubSpot, Stripe, or n8n webhooks to this gateway instead of directly hitting brittle downstream endpoints. Every delivery is verified, deduplicated in SQLite WAL, retried with backoff on 429/5xx, and preserved in DLQ on outage.
+                </p>
+                <div class="sec-head" style="margin-top:4px;" data-i18n="set_guide_cmd">Run with Docker Compose</div>
+                <pre class="code-block">docker compose up -d
+# Gateway UI:   http://localhost:8000
+# Ingest URL:   POST http://localhost:8000/ingest/&lt;route-slug&gt;
+# OpenAPI Docs: http://localhost:8000/docs</pre>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -696,19 +827,23 @@
         doc_title: 'reliability-kit — Event Logs',
         nav_obs: 'Observability',
         nav_logs: 'Event Logs',
+        nav_routes: 'Routes & Targets',
         nav_dlq: 'Dead-Letter Queue',
-        nav_dev: 'Developer Tools',
+        nav_dev: 'Tools & Config',
         nav_tester: 'Webhook Tester',
+        nav_settings: 'Settings',
         nav_docs: 'OpenAPI Docs ↗',
-        sys_healthy: 'Service healthy · v0.2.0',
+        sys_healthy: 'Service healthy · v0.3.0',
         btn_seed: 'Seed sample data',
-        btn_clear: 'Clear store',
+        btn_clear: 'Clear logs',
         btn_send_test: 'Send test webhook',
         search_ph: 'Filter by email, source, trace ID…',
         view_titles: {
-          logs: ['Event Logs', 'Webhook ingestion, contact deduplication, LLM schema guardrails & retry traces'],
+          logs: ['Event Logs', 'Webhook ingestion, deduplication, LLM schema guardrails & retry traces'],
+          routes: ['Routes & Targets', 'Configure real HTTP(S) webhook relays, HMAC secrets, retry budgets & idempotency TTLs'],
           dlq: ['Dead-Letter Queue', 'Events preserved after upstream 5xx exhaustion or agent circuit-breaker trips'],
-          tester: ['Webhook Tester', 'Send live requests to POST /webhooks/lead and inspect pipeline behavior'],
+          tester: ['Webhook Tester', 'Send live requests to POST /ingest/{route} and inspect pipeline behavior'],
+          settings: ['Settings', 'Configure live OpenAI-compatible LLM extraction and gateway runtime defaults'],
         },
         m_ingested: 'Events ingested',
         m_dupes: 'Duplicates blocked',
@@ -723,8 +858,11 @@
         f_duplicate: 'Duplicate',
         f_fallback: 'Fallback',
         f_dlq: 'DLQ',
-        events_count: n => `${n} event${n === 1 ? '' : 's'}`,
-        th_event: 'Event / Source',
+        all_routes: 'All routes',
+        btn_live_off: 'Auto-refresh: Off',
+        btn_live_on: 'Auto-refresh: 5s',
+        btn_export_csv: 'Export CSV',
+        th_event: 'Route / Source',
         th_contact: 'Contact',
         th_outcome: 'Outcome',
         th_latency: 'Latency',
@@ -732,6 +870,7 @@
         insp_empty: 'Select an event from the log to inspect its execution waterfall and structured payload.',
         no_events: 'No matching events.',
         no_recorded: 'No events recorded.',
+        kv_route: 'Route',
         kv_outcome: 'Outcome',
         kv_dedupe: 'Dedupe key',
         kv_lat_ret: 'Latency / Retries',
@@ -739,20 +878,59 @@
         retries_fmt: (ms, r) => `${ms} ms · ${r} retries`,
         sec_waterfall: 'Execution Waterfall',
         sec_payload: 'Response Payload',
+        rt_list_title: 'Configured Webhook Routes',
+        rt_new: '+ New route',
+        rt_col_route: 'Route / Ingest Path',
+        rt_col_dest: 'Destination',
+        rt_col_status: 'Status',
+        rt_col_actions: 'Actions',
+        rt_form_create: 'Create / Edit Route',
+        rt_slug: 'Route Slug',
+        rt_name: 'Display Name',
+        rt_dest_url: 'Destination HTTP(S) URL',
+        rt_dest_hint: 'Any real n8n, Slack, HubSpot, or API URL (or internal://sink/ok for local testing)',
+        rt_auth: 'Upstream Auth Header (Optional)',
+        rt_source: 'Source Label',
+        rt_secret: 'HMAC-SHA256 Signing Secret (Optional)',
+        rt_gen_secret: 'Generate',
+        rt_retries: 'Max Retry Attempts',
+        rt_ttl: 'Idempotency TTL (sec)',
+        rt_enable_llm: 'Enable LLM extraction & fallback',
+        rt_enabled: 'Route active',
+        rt_copy_curl: 'Copy curl',
+        btn_save_route: 'Save route',
+        btn_delete: 'Delete',
+        btn_copy_url: 'Copy URL',
         dlq_card_title: 'Failed & Circuit-Tripped Events',
+        dlq_replay_all: 'Replay All Pending',
         th_dlq_id: 'DLQ ID',
-        th_source: 'Source',
+        th_source: 'Route / Source',
         th_reason: 'Failure Reason',
         th_attempts: 'Attempts',
         th_status: 'Status',
         th_action: 'Action',
         dlq_empty: 'Dead-letter queue is empty.',
         btn_replay: 'Replay',
+        btn_discard: 'Discard',
         replayed_label: 'Replayed',
         pg_presets: 'Scenario Presets',
         pg_send: 'Send Request',
         pg_body_label: 'JSON Body',
         pg_live_res: 'Live Response',
+        set_llm_title: 'LLM Extraction Provider (OpenAI-Compatible)',
+        set_configured: 'API Key Active',
+        set_base_url: 'API Base URL',
+        set_base_hint: 'Works with OpenAI, DeepSeek (https://api.deepseek.com/v1), OpenRouter, or local Ollama',
+        set_model: 'Model Name',
+        set_timeout: 'Timeout (sec)',
+        set_api_key: 'API Key',
+        set_key_saved: k => `Current key: ${k} (leave blank to keep)`,
+        set_key_none: 'No API key set — using deterministic rule fallback',
+        set_test_btn: 'Test Connection',
+        set_save_btn: 'Save Settings',
+        set_guide_title: 'Production Deployment Quick Guide',
+        set_guide_p1: 'Point HubSpot, Stripe, or n8n webhooks to this gateway instead of directly hitting brittle downstream endpoints. Every delivery is verified, deduplicated in SQLite WAL, retried with backoff on 429/5xx, and preserved in DLQ on outage.',
+        set_guide_cmd: 'Run with Docker Compose',
         status_labels: {
           processed: 'processed',
           duplicate_ignored: 'duplicate_ignored',
@@ -762,16 +940,18 @@
           rejected_auth: 'rejected_auth',
           pending: 'pending',
           replayed: 'replayed',
+          active: 'active',
+          paused: 'paused',
         },
         step_names: {
           'HMAC Signature Verify': 'HMAC Signature Verify',
           'Normalize & Dedupe': 'Normalize & Dedupe',
           'Agent Loop Guard': 'Agent Loop Guard',
           'LLM Schema Guard': 'LLM Schema Guard',
-          'CRM Sync (Backoff)': 'CRM Sync (Backoff)',
+          'CRM Sync (Backoff)': 'Upstream Delivery (Backoff)',
         },
         preset_text: {
-          happy: ['HubSpot Lead (Happy Path)', 'Valid markdown-fenced JSON + 200 OK CRM sync'],
+          happy: ['HubSpot Lead (Happy Path)', 'Valid markdown-fenced JSON + 200 OK upstream delivery'],
           duplicate: ['Duplicate Retry Delivery', 'Re-sends existing idempotency key (evt_hs_9012)'],
           fallback: ['Malformed Claude JSON', 'Triggers deterministic rule fallback instead of crashing'],
           rate429: ['Upstream 429 Rate Limit', 'Recovers automatically via Retry-After backoff'],
@@ -780,30 +960,39 @@
         },
         toast_delivered: s => `Delivered → ${s}`,
         toast_replayed: (id, s) => `Replayed ${id} → ${s}`,
+        toast_replay_all: (ok, tot) => `Replayed ${ok}/${tot} pending DLQ events`,
         toast_seeded: 'Seeded 6 sample webhook events',
-        toast_cleared: 'Cleared SQLite store',
+        toast_cleared: 'Cleared SQLite logs & DLQ',
+        toast_copied: 'Copied to clipboard',
+        toast_route_saved: s => `Saved route /ingest/${s}`,
+        toast_route_deleted: s => `Deleted route ${s}`,
+        toast_settings_saved: 'Settings saved',
         toast_bad_json: m => `Invalid JSON: ${m}`,
       },
       zh: {
-        doc_title: 'reliability-kit — 事件日志控制台',
+        doc_title: 'reliability-kit — Webhook 可靠性网关',
         nav_obs: '可观测性',
         nav_logs: '事件日志',
+        nav_routes: '路由与目标',
         nav_dlq: '死信队列',
-        nav_dev: '开发工具',
+        nav_dev: '工具与配置',
         nav_tester: 'Webhook 调试器',
+        nav_settings: '系统设置',
         nav_docs: 'OpenAPI 文档 ↗',
-        sys_healthy: '服务正常 · v0.2.0',
+        sys_healthy: '服务正常 · v0.3.0',
         btn_seed: '灌入示例数据',
-        btn_clear: '清空数据',
-        btn_send_test: '发送测试 Webhook',
-        search_ph: '按邮箱、来源或 Trace ID 过滤…',
+        btn_clear: '清空日志',
+        btn_send_test: '发送测试请求',
+        search_ph: '按邮箱、来源或 Trace ID 搜索…',
         view_titles: {
-          logs: ['事件日志', 'Webhook 接入、联系人去重、LLM Schema 护栏与重试执行链路'],
+          logs: ['事件日志', 'Webhook 接入、幂等去重、LLM Schema 护栏与上游投递链路'],
+          routes: ['路由与目标', '配置真实的 HTTP(S) 转发目标、HMAC 验签密钥、重试次数与幂等 TTL'],
           dlq: ['死信队列（DLQ）', '上游 5xx 重试耗尽或 Agent 循环熔断后自动保留的待重放事件'],
-          tester: ['Webhook 调试器', '向 POST /webhooks/lead 发送真实请求并观察流水线防护行为'],
+          tester: ['Webhook 调试器', '向 POST /ingest/{slug} 发送真实请求并实时查看网关响应'],
+          settings: ['系统设置', '配置真实的 OpenAI 兼容大模型接口（支持 DeepSeek / OpenAI / Ollama）'],
         },
         m_ingested: '已接入事件',
-        m_dupes: '已拦截重复请求',
+        m_dupes: '拦截重复请求',
         m_recoveries: '自动恢复（兜底 / 重试）',
         m_p95: 'P95 延迟',
         m_ok_unit: n => `${n} 条成功`,
@@ -815,8 +1004,11 @@
         f_duplicate: '已去重',
         f_fallback: '规则兜底',
         f_dlq: '死信队列',
-        events_count: n => `共 ${n} 条事件`,
-        th_event: '事件 / 来源',
+        all_routes: '全部路由',
+        btn_live_off: '自动刷新：关',
+        btn_live_on: '自动刷新：5秒',
+        btn_export_csv: '导出 CSV',
+        th_event: '路由 / 来源',
         th_contact: '归一化联系人',
         th_outcome: '执行结果',
         th_latency: '耗时',
@@ -824,6 +1016,7 @@
         insp_empty: '点击左侧任意事件行，查看分阶段耗时瀑布流与结构化响应。',
         no_events: '暂无匹配事件。',
         no_recorded: '暂无记录。',
+        kv_route: '命中路由',
         kv_outcome: '执行结果',
         kv_dedupe: '幂等键',
         kv_lat_ret: '总耗时 / 重试',
@@ -831,20 +1024,59 @@
         retries_fmt: (ms, r) => `${ms} ms · 重试 ${r} 次`,
         sec_waterfall: '流水线阶段耗时',
         sec_payload: '响应载荷',
+        rt_list_title: '已配置 Webhook 路由',
+        rt_new: '+ 新建路由',
+        rt_col_route: '路由 / 接入路径',
+        rt_col_dest: '下游转发目标',
+        rt_col_status: '状态',
+        rt_col_actions: '操作',
+        rt_form_create: '新建 / 编辑路由',
+        rt_slug: '路由标识（Slug）',
+        rt_name: '展示名称',
+        rt_dest_url: '下游转发 HTTP(S) 地址',
+        rt_dest_hint: '填写任意真实 n8n / Slack / HubSpot / 业务接口地址（或 internal://sink/ok 本地测试）',
+        rt_auth: '下游鉴权请求头（可选）',
+        rt_source: '来源标签',
+        rt_secret: 'HMAC-SHA256 验签密钥（可选）',
+        rt_gen_secret: '随机生成',
+        rt_retries: '最大重试次数',
+        rt_ttl: '幂等去重 TTL（秒）',
+        rt_enable_llm: '启用 LLM 结构化提取与规则兜底',
+        rt_enabled: '启用该路由',
+        rt_copy_curl: '复制 curl',
+        btn_save_route: '保存路由',
+        btn_delete: '删除',
+        btn_copy_url: '复制地址',
         dlq_card_title: '失败与熔断事件队列',
+        dlq_replay_all: '一键重放全部待处理',
         th_dlq_id: '死信 ID',
-        th_source: '来源',
+        th_source: '路由 / 来源',
         th_reason: '失败原因',
         th_attempts: '尝试次数',
         th_status: '状态',
         th_action: '操作',
         dlq_empty: '死信队列为空。',
-        btn_replay: '重放事件',
+        btn_replay: '重放',
+        btn_discard: '丢弃',
         replayed_label: '已重放',
         pg_presets: '预设测试场景',
         pg_send: '发送请求',
         pg_body_label: 'JSON 请求体',
         pg_live_res: '实时响应',
+        set_llm_title: 'LLM 结构化提取配置（OpenAI 兼容接口）',
+        set_configured: '已配置密钥',
+        set_base_url: 'API Base URL',
+        set_base_hint: '兼容 OpenAI、DeepSeek (https://api.deepseek.com/v1)、OpenRouter 或本地 Ollama',
+        set_model: '模型名称',
+        set_timeout: '超时时间（秒）',
+        set_api_key: 'API Key',
+        set_key_saved: k => `当前已保存密钥：${k}（留空则保持不变）`,
+        set_key_none: '未配置 API Key — 当前自动使用确定性规则提取兜底',
+        set_test_btn: '测试连通性',
+        set_save_btn: '保存配置',
+        set_guide_title: '生产部署快速指南',
+        set_guide_p1: '将 HubSpot、Stripe 或 n8n 的 Webhook 指向本网关而非直接打到脆弱下游。每条请求都会经过签名校验、SQLite WAL 幂等去重、429/5xx 指数退避重试，并在下游故障时自动入死信队列等待一键重放。',
+        set_guide_cmd: 'Docker Compose 一键部署',
         status_labels: {
           processed: '已处理',
           duplicate_ignored: '已去重',
@@ -854,16 +1086,18 @@
           rejected_auth: '验签拒绝',
           pending: '待重放',
           replayed: '已重放',
+          active: '运行中',
+          paused: '已暂停',
         },
         step_names: {
           'HMAC Signature Verify': 'HMAC 签名校验',
           'Normalize & Dedupe': '归一化与幂等去重',
           'Agent Loop Guard': 'Agent 循环熔断护栏',
           'LLM Schema Guard': 'LLM Schema 校验',
-          'CRM Sync (Backoff)': 'CRM 同步（退避重试）',
+          'CRM Sync (Backoff)': '下游投递（退避重试）',
         },
         preset_text: {
-          happy: ['HubSpot 正常进线', '合法 Markdown JSON 提取 + 上游 CRM 200 OK'],
+          happy: ['HubSpot 正常进线', '合法 Markdown JSON 提取 + 下游 200 OK 投递'],
           duplicate: ['Webhook 重复重试风暴', '重复发送已有幂等键 (evt_hs_9012) 验证拦截'],
           fallback: ['Claude 输出乱码兜底', '非 JSON 输出自动降级为确定性规则提取'],
           rate429: ['上游 429 限流退避', '按 Retry-After 头指数退避重试并自动恢复'],
@@ -872,23 +1106,31 @@
         },
         toast_delivered: s => `已投递 → ${s}`,
         toast_replayed: (id, s) => `已重放 ${id} → ${s}`,
+        toast_replay_all: (ok, tot) => `批量重放完成：${ok}/${tot} 条成功`,
         toast_seeded: '已灌入 6 条典型生产测试事件',
-        toast_cleared: '已清空 SQLite 存储',
+        toast_cleared: '已清空 SQLite 日志与死信队列',
+        toast_copied: '已复制到剪贴板',
+        toast_route_saved: s => `已保存路由 /ingest/${s}`,
+        toast_route_deleted: s => `已删除路由 ${s}`,
+        toast_settings_saved: '系统配置已保存',
         toast_bad_json: m => `JSON 格式错误：${m}`,
       }
     };
 
     const urlLang = new URLSearchParams(window.location.search).get('lang');
-    let currentLang = (urlLang === 'zh' || urlLang === 'en')
-      ? urlLang
-      : (localStorage.getItem('rk_lang') || 'en');
+    let currentLang = (urlLang === 'zh' || urlLang === 'en') ? urlLang : (localStorage.getItem('rk_lang') || 'en');
     let currentView = 'logs';
     let currentFilter = 'all';
+    let currentRouteFilter = 'all';
     let tracesCache = [];
+    let routesCache = [];
     let dlqCache = [];
     let metricsCache = null;
+    let settingsCache = null;
     let selectedTraceId = null;
     let selectedPresetId = 'happy';
+    let editingRouteSlug = null;
+    let autoRefreshTimer = null;
 
     const PRESETS = [
       {
@@ -967,6 +1209,14 @@
     function t(key) { return I18N[currentLang][key]; }
     function statusLabel(s) { return I18N[currentLang].status_labels[s] || s; }
     function stepLabel(name) { return I18N[currentLang].step_names[name] || name; }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2300);
+    }
 
     function setLang(lang) {
       currentLang = lang;
@@ -981,23 +1231,16 @@
         if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
       });
       document.getElementById('search-box').placeholder = t('search_ph');
+      document.getElementById('btn-live').textContent = autoRefreshTimer ? t('btn_live_on') : t('btn_live_off');
       updateViewHeader();
       renderPresets();
+      renderRouteDropdowns();
+      renderRoutesTable();
       if (metricsCache) renderMetrics(metricsCache);
       renderTraces();
       renderDlq(dlqCache);
+      if (settingsCache) renderSettings(settingsCache);
       if (selectedTraceId) selectTrace(selectedTraceId, false);
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
     function updateViewHeader() {
@@ -1008,19 +1251,210 @@
 
     function switchView(name) {
       currentView = name;
-      ['logs', 'dlq', 'tester'].forEach(v => {
+      ['logs', 'routes', 'dlq', 'tester', 'settings'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('active', v === name);
         document.getElementById(`nav-${v}`).classList.toggle('active', v === name);
       });
       updateViewHeader();
+      if (name === 'settings') loadSettings();
     }
 
+    function toggleAutoRefresh() {
+      const btn = document.getElementById('btn-live');
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        btn.classList.remove('active-toggle');
+        btn.textContent = t('btn_live_off');
+      } else {
+        autoRefreshTimer = setInterval(() => refreshAll(false), 5000);
+        btn.classList.add('active-toggle');
+        btn.textContent = t('btn_live_on');
+      }
+    }
+
+    // --- Routes ---
+    function renderRouteDropdowns() {
+      const rf = document.getElementById('route-filter');
+      const pg = document.getElementById('pg-route');
+      const prevRf = currentRouteFilter;
+      const prevPg = pg.value;
+      rf.innerHTML = `<option value="all">${escapeHtml(t('all_routes'))}</option>` +
+        routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.slug)}</option>`).join('');
+      rf.value = prevRf;
+
+      pg.innerHTML = routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.slug)}</option>`).join('');
+      if (prevPg && routesCache.some(r => r.slug === prevPg)) pg.value = prevPg;
+    }
+
+    function renderRoutesTable() {
+      const tbody = document.getElementById('routes-tbody');
+      document.getElementById('cnt-routes').textContent = routesCache.length;
+      if (!routesCache.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">No routes configured.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = routesCache.map(r => `
+        <tr class="${r.slug === editingRouteSlug ? 'selected' : ''}" onclick="editRoute('${escapeHtml(r.slug)}')">
+          <td>
+            <div style="font-weight:550;">${escapeHtml(r.name)}</div>
+            <div class="sub-line mono">/ingest/${escapeHtml(r.slug)}</div>
+          </td>
+          <td class="mono" style="font-size:11.5px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(r.destination_url)}">${escapeHtml(r.destination_url)}</td>
+          <td><span class="tag ${r.enabled ? 'active' : 'paused'}"><span class="tag-dot"></span>${escapeHtml(statusLabel(r.enabled ? 'active' : 'paused'))}</span></td>
+          <td style="text-align:right;">
+            <button class="btn sm" onclick="event.stopPropagation();copyIngestUrl('${escapeHtml(r.slug)}')">${escapeHtml(t('btn_copy_url'))}</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function editRoute(slug) {
+      const r = routesCache.find(x => x.slug === slug);
+      if (!r) return;
+      editingRouteSlug = slug;
+      document.getElementById('rt-slug').value = r.slug;
+      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/${r.slug}`;
+      document.getElementById('rt-name').value = r.name;
+      document.getElementById('rt-dest').value = r.destination_url;
+      document.getElementById('rt-auth').value = r.auth_header || '';
+      document.getElementById('rt-source').value = r.source_type || '';
+      document.getElementById('rt-secret').value = r.signing_secret || '';
+      document.getElementById('rt-retries').value = r.max_retries;
+      document.getElementById('rt-ttl').value = r.idempotency_ttl;
+      document.getElementById('rt-llm').checked = r.enable_llm_extract;
+      document.getElementById('rt-enabled').checked = r.enabled;
+      document.getElementById('rt-delete-btn').style.display = routesCache.length > 1 ? 'inline-flex' : 'none';
+      renderRoutesTable();
+    }
+
+    function newRouteForm() {
+      editingRouteSlug = null;
+      document.getElementById('rt-slug').value = '';
+      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/<slug>`;
+      document.getElementById('rt-name').value = '';
+      document.getElementById('rt-dest').value = 'https://';
+      document.getElementById('rt-auth').value = '';
+      document.getElementById('rt-source').value = 'custom_webhook';
+      document.getElementById('rt-secret').value = '';
+      document.getElementById('rt-retries').value = 3;
+      document.getElementById('rt-ttl').value = 3600;
+      document.getElementById('rt-llm').checked = true;
+      document.getElementById('rt-enabled').checked = true;
+      document.getElementById('rt-delete-btn').style.display = 'none';
+      renderRoutesTable();
+    }
+
+    document.getElementById('rt-slug').addEventListener('input', e => {
+      const s = e.target.value.trim() || '<slug>';
+      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/${s}`;
+    });
+
+    async function generateRouteSecret() {
+      const res = await fetch('/api/routes/generate-secret', { method: 'POST' }).then(r => r.json());
+      document.getElementById('rt-secret').value = res.secret;
+    }
+
+    async function saveRoute() {
+      const body = {
+        slug: document.getElementById('rt-slug').value.trim().toLowerCase(),
+        name: document.getElementById('rt-name').value.trim() || document.getElementById('rt-slug').value.trim(),
+        destination_url: document.getElementById('rt-dest').value.trim(),
+        auth_header: document.getElementById('rt-auth').value.trim(),
+        source_type: document.getElementById('rt-source').value.trim() || 'generic',
+        signing_secret: document.getElementById('rt-secret').value.trim(),
+        max_retries: Number(document.getElementById('rt-retries').value || 3),
+        idempotency_ttl: Number(document.getElementById('rt-ttl').value || 3600),
+        enable_llm_extract: document.getElementById('rt-llm').checked,
+        enabled: document.getElementById('rt-enabled').checked,
+      };
+      const resp = await fetch('/api/routes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showToast(data.detail || 'Error saving route');
+        return;
+      }
+      editingRouteSlug = data.route.slug;
+      showToast(I18N[currentLang].toast_route_saved(data.route.slug));
+      await refreshAll(false);
+      editRoute(data.route.slug);
+    }
+
+    async function deleteCurrentRoute() {
+      if (!editingRouteSlug) return;
+      const resp = await fetch(`/api/routes/${encodeURIComponent(editingRouteSlug)}`, { method: 'DELETE' });
+      const data = await resp.json();
+      if (!resp.ok) { showToast(data.detail || 'Delete failed'); return; }
+      showToast(I18N[currentLang].toast_route_deleted(editingRouteSlug));
+      editingRouteSlug = null;
+      await refreshAll(false);
+      if (routesCache.length) editRoute(routesCache[0].slug);
+    }
+
+    function copyIngestUrl(slug) {
+      navigator.clipboard?.writeText(`${window.location.origin}/ingest/${slug}`);
+      showToast(t('toast_copied'));
+    }
+
+    function copyRouteCurl() {
+      const slug = document.getElementById('rt-slug').value.trim() || 'hubspot-leads';
+      const cmd = `curl -X POST ${window.location.origin}/ingest/${slug} \\\n  -H "Content-Type: application/json" \\\n  -H "X-Idempotency-Key: evt_1001" \\\n  -d '{"email":"ops@acme.io","phone":"+14155550199","message":"Sync hit 429 error, budget $200"}'`;
+      navigator.clipboard?.writeText(cmd);
+      showToast(t('toast_copied'));
+    }
+
+    // --- Settings ---
+    async function loadSettings() {
+      const res = await fetch('/api/settings').then(r => r.json());
+      settingsCache = res.settings;
+      renderSettings(settingsCache);
+    }
+
+    function renderSettings(s) {
+      document.getElementById('set-base-url').value = s.llm_base_url || '';
+      document.getElementById('set-model').value = s.llm_model || '';
+      document.getElementById('set-timeout').value = s.llm_timeout_seconds || '10';
+      document.getElementById('set-api-key').value = '';
+      document.getElementById('set-llm-badge').style.display = s.has_llm_api_key ? 'inline-flex' : 'none';
+      document.getElementById('set-key-hint').textContent = s.has_llm_api_key
+        ? I18N[currentLang].set_key_saved(s.llm_api_key_masked)
+        : t('set_key_none');
+    }
+
+    async function saveSettings() {
+      const keyVal = document.getElementById('set-api-key').value.trim();
+      const body = {
+        llm_base_url: document.getElementById('set-base-url').value.trim(),
+        llm_model: document.getElementById('set-model').value.trim(),
+        llm_timeout_seconds: document.getElementById('set-timeout').value.trim(),
+        llm_api_key: keyVal ? keyVal : '__KEEP__',
+      };
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(r => r.json());
+      settingsCache = res.settings;
+      renderSettings(settingsCache);
+      showToast(t('toast_settings_saved'));
+    }
+
+    async function testLlmSettings() {
+      const res = await fetch('/api/settings/test-llm', { method: 'POST' }).then(r => r.json());
+      showToast(res.message);
+    }
+
+    // --- Tester ---
     function renderPresets() {
       const list = document.getElementById('preset-list');
       list.innerHTML = PRESETS.map(p => {
         const [title, desc] = I18N[currentLang].preset_text[p.id];
         return `
-          <button class="preset-item ${p.id === selectedPresetId ? 'active' : ''}" data-pid="${p.id}" onclick="loadPreset('${p.id}')">
+          <button class="preset-item ${p.id === selectedPresetId ? 'active' : ''}" onclick="loadPreset('${p.id}')">
             <div class="preset-title">${escapeHtml(title)}</div>
             <div class="preset-desc">${escapeHtml(desc)}</div>
           </button>
@@ -1039,16 +1473,17 @@
 
     async function sendCustomWebhook() {
       try {
+        const slug = document.getElementById('pg-route').value || 'hubspot-leads';
         const key = document.getElementById('pg-key').value.trim();
         const body = JSON.parse(document.getElementById('pg-body').value);
-        const res = await fetch('/webhooks/lead', {
+        const res = await fetch(`/ingest/${encodeURIComponent(slug)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Idempotency-Key': key } : {}) },
           body: JSON.stringify(body),
         }).then(r => r.json());
         document.getElementById('pg-result-wrap').style.display = 'block';
         document.getElementById('pg-result').textContent = JSON.stringify(res, null, 2);
-        showToast(I18N[currentLang].toast_delivered(statusLabel(res.status)));
+        showToast(I18N[currentLang].toast_delivered(statusLabel(res.status || 'ok')));
         await refreshAll(false);
         if (res.trace_id) selectedTraceId = res.trace_id;
       } catch (err) {
@@ -1056,6 +1491,7 @@
       }
     }
 
+    // --- Metrics, Logs & DLQ ---
     function renderMetrics(metrics) {
       document.getElementById('cnt-logs').textContent = metrics.total_events;
       document.getElementById('cnt-dlq').textContent = metrics.dlq_pending;
@@ -1070,10 +1506,11 @@
     }
 
     async function refreshAll(autoSeedIfEmpty = false) {
-      const [metrics, tracesRes, dlqRes] = await Promise.all([
+      const [metrics, tracesRes, dlqRes, routesRes] = await Promise.all([
         fetch('/api/metrics').then(r => r.json()),
-        fetch(`/api/traces?status=${encodeURIComponent(currentFilter)}`).then(r => r.json()),
+        fetch(`/api/traces?status=${encodeURIComponent(currentFilter)}&route_slug=${encodeURIComponent(currentRouteFilter)}`).then(r => r.json()),
         fetch('/api/dlq').then(r => r.json()),
+        fetch('/api/routes').then(r => r.json()),
       ]);
 
       if (autoSeedIfEmpty && metrics.total_events === 0) {
@@ -1084,13 +1521,17 @@
       metricsCache = metrics;
       tracesCache = tracesRes.traces || [];
       dlqCache = dlqRes.items || [];
+      routesCache = routesRes.routes || [];
 
       renderMetrics(metrics);
+      renderRouteDropdowns();
+      renderRoutesTable();
+      if (!editingRouteSlug && routesCache.length) editRoute(routesCache[0].slug);
       renderTraces();
       renderDlq(dlqCache);
 
       if (tracesCache.length > 0) {
-        const exists = tracesCache.find(t => t.trace_id === selectedTraceId);
+        const exists = tracesCache.find(x => x.trace_id === selectedTraceId);
         selectTrace(exists ? exists.trace_id : tracesCache[0].trace_id, false);
       } else {
         document.getElementById('insp-id').textContent = '—';
@@ -1101,9 +1542,8 @@
     function renderTraces() {
       const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
       const filtered = q
-        ? tracesCache.filter(x => `${x.trace_id} ${x.source} ${x.email} ${x.status}`.toLowerCase().includes(q))
+        ? tracesCache.filter(x => `${x.trace_id} ${x.route_slug} ${x.source} ${x.email} ${x.status}`.toLowerCase().includes(q))
         : tracesCache;
-      document.getElementById('table-count').textContent = I18N[currentLang].events_count(filtered.length);
       const tbody = document.getElementById('traces-tbody');
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('no_events'))}</td></tr>`;
@@ -1112,15 +1552,15 @@
       tbody.innerHTML = filtered.map(x => `
         <tr class="${x.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${x.trace_id}')">
           <td>
-            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(x.source)}</div>
-            <div class="sub-line mono">${escapeHtml(x.trace_id)}</div>
+            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(x.route_slug)}</div>
+            <div class="sub-line mono">${escapeHtml(x.source)} · ${escapeHtml(x.trace_id)}</div>
           </td>
           <td>
-            <div>${escapeHtml(x.email)}</div>
+            <div>${escapeHtml(x.email || '—')}</div>
             <div class="sub-line mono">${escapeHtml(x.phone_e164 || '—')}</div>
           </td>
           <td><span class="tag ${x.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(x.status))}</span></td>
-          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;">${x.latency_ms} ms</td>
+          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;white-space:nowrap;">${x.latency_ms} ms</td>
         </tr>
       `).join('');
     }
@@ -1134,14 +1574,18 @@
       tbody.innerHTML = items.map(item => `
         <tr>
           <td class="mono" style="font-size:12px;">${escapeHtml(item.dlq_id)}</td>
-          <td class="mono" style="font-size:12px;">${escapeHtml(item.source)}</td>
-          <td style="max-width:340px;color:#52525b;">${escapeHtml(item.reason)}</td>
+          <td>
+            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(item.route_slug)}</div>
+            <div class="sub-line mono">${escapeHtml(item.source)}</div>
+          </td>
+          <td style="max-width:320px;color:#52525b;">${escapeHtml(item.reason)}</td>
           <td class="mono">${item.attempts}</td>
           <td><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></td>
-          <td style="text-align:right;">
+          <td style="text-align:right;white-space:nowrap;">
             ${item.status === 'pending'
               ? `<button class="btn primary sm" onclick="replayDlq('${item.dlq_id}')">${escapeHtml(t('btn_replay'))}</button>`
-              : `<span class="sub-line mono">${escapeHtml(t('replayed_label'))}</span>`}
+              : `<span class="sub-line mono" style="margin-right:6px;">${escapeHtml(t('replayed_label'))}</span>`}
+            <button class="btn sm danger" style="margin-left:4px;" onclick="deleteDlq('${item.dlq_id}')">${escapeHtml(t('btn_discard'))}</button>
           </td>
         </tr>
       `).join('');
@@ -1171,6 +1615,7 @@
 
       document.getElementById('inspector-body').innerHTML = `
         <div class="kv-list">
+          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_route'))}</span><span class="kv-v">/ingest/${escapeHtml(item.route_slug)}</span></div>
           <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_outcome'))}</span><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></div>
           <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_dedupe'))}</span><span class="kv-v">${escapeHtml(item.dedupe_key)}</span></div>
           <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_lat_ret'))}</span><span class="kv-v">${escapeHtml(I18N[currentLang].retries_fmt(item.latency_ms, item.retry_attempts))}</span></div>
@@ -1189,9 +1634,25 @@
       refreshAll(false);
     }
 
+    function setRouteFilter(slug) {
+      currentRouteFilter = slug;
+      refreshAll(false);
+    }
+
     async function replayDlq(dlqId) {
       const res = await fetch(`/api/dlq/${encodeURIComponent(dlqId)}/replay`, { method: 'POST' }).then(r => r.json());
       showToast(I18N[currentLang].toast_replayed(dlqId, statusLabel(res.result.status)));
+      await refreshAll(false);
+    }
+
+    async function replayAllDlq() {
+      const res = await fetch('/api/dlq/replay-all', { method: 'POST' }).then(r => r.json());
+      showToast(I18N[currentLang].toast_replay_all(res.replayed, res.total_pending));
+      await refreshAll(false);
+    }
+
+    async function deleteDlq(dlqId) {
+      await fetch(`/api/dlq/${encodeURIComponent(dlqId)}`, { method: 'DELETE' });
       await refreshAll(false);
     }
 

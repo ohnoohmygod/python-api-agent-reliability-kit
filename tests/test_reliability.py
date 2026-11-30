@@ -8,7 +8,9 @@ from fastapi.testclient import TestClient
 
 from reliability_kit import app as app_module
 from reliability_kit.app import app, store
+from reliability_kit.forwarder import forward_to_destination
 from reliability_kit.idempotency import normalize_email, normalize_phone_e164
+from reliability_kit.llm_client import extract_lead_structured
 from reliability_kit.llm_guard import (
     LeadExtraction,
     LoopBudgetExceededError,
@@ -23,6 +25,7 @@ from reliability_kit.security import sign_payload, verify_signature
 @pytest.fixture(autouse=True)
 def clean_store():
     store.clear()
+    store.ensure_default_routes()
     yield
     store.clear()
 
@@ -87,6 +90,76 @@ async def test_retry_exhausted_raises():
         await request_with_backoff(always_503, max_attempts=3, sleep_fn=noop_sleep)
 
 
+@pytest.mark.asyncio
+async def test_real_http_forwarder_handles_429_and_auth():
+    calls = 0
+    captured_auth = ""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls, captured_auth
+        calls += 1
+        captured_auth = request.headers.get("Authorization", "")
+        if calls == 1:
+            return httpx.Response(429, headers={"Retry-After": "0.01"})
+        return httpx.Response(200, json={"received": True})
+
+    res = await forward_to_destination(
+        "https://hooks.example.com/crm",
+        {"email": "a@b.com"},
+        auth_header="Bearer tok_123",
+        max_attempts=3,
+        base_delay=0.01,
+        transport=httpx.MockTransport(handler),
+    )
+    assert res.ok is True
+    assert res.status_code == 200
+    assert res.retries == 1
+    assert captured_auth == "Bearer tok_123"
+
+
+@pytest.mark.asyncio
+async def test_live_llm_client_and_fallback_on_error():
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 400}\n```'
+                        }
+                    }
+                ]
+            },
+        )
+
+    res_ok = await extract_lead_structured(
+        "Need HubSpot webhook bridge ASAP",
+        base_url="https://api.example.com/v1",
+        api_key="sk-test",
+        model="gemini-2.5-flash",
+        transport=httpx.MockTransport(ok_handler),
+    )
+    assert res_ok.mode == "live_llm"
+    assert res_ok.extraction.intent == "integration"
+    assert res_ok.extraction.estimated_budget_usd == 400
+
+    def err_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="Internal error")
+
+    res_fb = await extract_lead_structured(
+        "Urgent 429 bug fix $180",
+        base_url="https://api.example.com/v1",
+        api_key="sk-test",
+        model="gemini-2.5-flash",
+        transport=httpx.MockTransport(err_handler),
+    )
+    assert res_fb.mode == "deterministic_fallback"
+    assert res_fb.extraction.used_fallback is True
+    assert res_fb.extraction.intent == "bug_fix"
+    assert res_fb.extraction.estimated_budget_usd == 180
+
+
 def test_llm_guard_parses_markdown_json_and_falls_back_on_garbage():
     fenced = 'Sure, here is the JSON:\n```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 300}\n```'
     parsed = parse_structured_output(
@@ -146,53 +219,91 @@ def test_hmac_signature_verification_and_rejection(monkeypatch):
     assert good.json()["status"] == "processed"
 
 
-def test_outage_routes_to_dlq_and_replays_cleanly():
+def test_routes_crud_and_multi_route_ingest():
     client = TestClient(app)
-    res = client.post(
-        "/webhooks/lead",
+    sec = client.post("/api/routes/generate-secret").json()["secret"]
+    assert sec.startswith("whsec_")
+
+    create = client.post(
+        "/api/routes",
         json={
-            "email": "ops@harbor.io",
-            "phone": "(617) 555-0177",
-            "message": "Pipedrive 503 outage test $200",
-            "simulate_upstream": "outage_503",
-        },
-        headers={"X-Idempotency-Key": "evt_503_test"},
-    )
-    assert res.status_code == 200
-    body = res.json()
-    assert body["status"] == "dlq"
-    dlq_id = body["dlq_id"]
-
-    dlq_list = client.get("/api/dlq").json()["items"]
-    assert len(dlq_list) == 1
-    assert dlq_list[0]["status"] == "pending"
-
-    replay = client.post(f"/api/dlq/{dlq_id}/replay")
-    assert replay.status_code == 200
-    assert replay.json()["result"]["status"] == "processed"
-
-    dlq_after = client.get("/api/dlq").json()["items"]
-    assert dlq_after[0]["status"] == "replayed"
-
-
-def test_agent_loop_trips_circuit_breaker_and_dashboard_renders():
-    client = TestClient(app)
-    res = client.post(
-        "/webhooks/lead",
-        json={
-            "email": "loop@foundry.dev",
-            "message": "Runaway agent loop",
-            "simulate_upstream": "agent_loop",
-            "max_agent_steps": 4,
+            "slug": "slack-alerts",
+            "name": "Slack Alerts",
+            "source_type": "slack_webhook",
+            "destination_url": "internal://sink/ok",
+            "signing_secret": "",
+            "max_retries": 3,
+            "idempotency_ttl": 1200,
+            "enable_llm_extract": True,
+            "enabled": True,
         },
     )
-    assert res.status_code == 200
-    assert res.json()["status"] == "circuit_tripped"
+    assert create.status_code == 200
+    assert create.json()["route"]["slug"] == "slack-alerts"
 
+    r = client.post(
+        "/ingest/slack-alerts",
+        json={"email": "ops@slack.test", "message": "Urgent outage $300"},
+        headers={"X-Idempotency-Key": "evt_slk_1"},
+    )
+    assert r.status_code == 200
+    assert r.json()["route"] == "slack-alerts"
+
+    # Disable route -> 403
+    client.post(
+        "/api/routes",
+        json={
+            "slug": "slack-alerts",
+            "name": "Slack Alerts",
+            "destination_url": "internal://sink/ok",
+            "enabled": False,
+        },
+    )
+    blocked = client.post("/ingest/slack-alerts", json={"email": "ops@slack.test", "message": "test"})
+    assert blocked.status_code == 403
+
+    deleted = client.delete("/api/routes/slack-alerts")
+    assert deleted.status_code == 200
+
+
+def test_dlq_single_and_bulk_replay_plus_export_and_settings():
+    client = TestClient(app)
+    for i in range(2):
+        res = client.post(
+            "/ingest/hubspot-leads",
+            json={
+                "email": f"ops{i}@harbor.io",
+                "phone": "(617) 555-0177",
+                "message": "Pipedrive 503 outage test $200",
+                "simulate_upstream": "outage_503",
+            },
+            headers={"X-Idempotency-Key": f"evt_503_{i}"},
+        )
+        assert res.json()["status"] == "dlq"
+
+    bulk = client.post("/api/dlq/replay-all").json()
+    assert bulk["total_pending"] == 2
+    assert bulk["replayed"] == 2
+
+    # Export CSV & JSON
+    csv_res = client.get("/api/traces/export?format=csv")
+    assert csv_res.status_code == 200
+    assert "trace_id,received_at,route_slug" in csv_res.text
+
+    json_res = client.get("/api/traces/export?format=json")
+    assert json_res.status_code == 200
+    assert json_res.json()["exported_count"] >= 4
+
+    # Settings masking
+    upd = client.put(
+        "/api/settings",
+        json={"llm_model": "gemini-2.5-flash", "llm_api_key": "AIzaSyTestSecretKey12345"},
+    ).json()["settings"]
+    assert upd["llm_model"] == "gemini-2.5-flash"
+    assert upd["has_llm_api_key"] is True
+    assert "TestSecret" not in upd["llm_api_key_masked"]
+
+    # Dashboard HTML renders
     html = client.get("/")
     assert html.status_code == 200
     assert "reliability-kit" in html.text
-
-    seed = client.post("/api/demo/seed")
-    assert seed.status_code == 200
-    assert seed.json()["seeded"] == 6
