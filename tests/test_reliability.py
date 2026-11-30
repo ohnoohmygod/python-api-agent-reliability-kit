@@ -306,4 +306,4 @@ def test_dlq_single_and_bulk_replay_plus_export_and_settings():
     # Dashboard HTML renders
     html = client.get("/")
     assert html.status_code == 200
-    assert "reliability-kit" in html.text
+    assert "Sync Guard" in html.text
