@@ -23,7 +23,7 @@
           "parameters": [
             {
               "name": "X-Idempotency-Key",
-              "value": "={{ $json.headers['x-idempotency-key'] || $json.body.event_id || $execution.id }}"
+              "value": "={{ $json.headers['x-idempotency-key'] || $json.body.event_id || '' }}"
             }
           ]
         },

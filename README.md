@@ -1,22 +1,21 @@
-# python-api-agent-reliability-kit
+# Sync Guard (`python-api-agent-reliability-kit`)
 
-A self-hosted **Webhook & AI Automation Reliability Gateway** built with **Python, FastAPI, and SQLite (WAL)**. Deploy it in front of **n8n, HubSpot, Stripe, Slack, or custom backend APIs** to stop duplicate webhook writes, survive upstream `429`/`503` storms, guard LLM structured outputs, and replay failed deliveries from a clean web console.
+A self-hosted **Workflow Health Monitor & Webhook Reliability Gateway** built with **Python, FastAPI, and SQLite (WAL)**. Deploy it in front of **HubSpot, Stripe, n8n, Slack, or custom backend APIs** to monitor pipeline health, stop duplicate writes, survive `429`/`503` outages, guard LLM structured outputs, and replay failed deliveries from a clean executive dashboard.
 
-![Event Logs & Trace Inspector](./docs/dashboard-preview.png)
+![Executive Health Overview](./docs/overview-preview.png)
 
 ---
 
-## Why Teams Deploy This
+## Key Capabilities
 
-- **Multi-Route HTTP(S) Webhook Relay (`/ingest/{slug}`)** — Create and manage routes from the UI with per-route destination URLs, upstream auth headers, HMAC-SHA256 signing secrets, retry budgets, and idempotency TTLs.
-- **Persistent Deduplication (SQLite WAL)** — Eliminates duplicate CRM/database rows during webhook retry storms using `X-Idempotency-Key` or normalized email + E.164 phone fingerprinting.
-- **429 / 5xx Exponential Backoff** — Real `httpx.AsyncClient` forwarder respecting upstream `Retry-After` headers with bounded retries and jitter.
-- **Live LLM Extraction + Deterministic Fallback** — Connects to any OpenAI-compatible API (**Google AI Studio / Gemini, DeepSeek, OpenAI, OpenRouter, or local Ollama**), strips markdown fences, validates strict Pydantic schemas, and falls back deterministically if the model errors or outputs invalid JSON.
-- **Dead-Letter Queue (DLQ) with Edit & Bulk Replay** — Automatically captures exhausted `5xx` outages and runaway agent circuit-breaker trips into SQLite DLQ, letting teams fix typos in customer records and retry individually or in bulk.
+- **Executive Health Overview (`Health Overview / 监控大盘`)** — Real-time delivery success ring, SQL-aggregated metrics, delivery health chart, and per-connection health matrix in a clean light-mode UI (**EN default / 中文 toggle**).
+- **Native HubSpot v3, Stripe v1 & Raw JSON Pass-Through (`/ingest/{slug}`)** — Accepts arbitrary JSON objects or HubSpot JSON arrays without dropping fields; verifies `Stripe-Signature` (v1 + replay window), `X-HubSpot-Signature-v3`, or generic HMAC-SHA256.
+- **Atomic Deduplication & Fast `202 Accepted` Async Delivery** — SQLite atomic `INSERT OR IGNORE` reservation eliminates concurrent TOCTOU double-writes; returns `202 Accepted` in milliseconds while background workers run retries, optional LLM extraction, and DLQ capture.
+- **Production Security Built In** — `ADMIN_API_KEY` protection for `/api/*` and dashboard sign-in, masked route secrets (zero plaintext secret leakage), SSRF protection blocking loopback/private/metadata IPs, LLM key exfiltration guard, and strict demo-mode isolation.
+- **Dead-Letter Queue (DLQ) with Edit & Bulk Replay** — Fix customer typos and retry individually or in bulk; refuses silent fallback if the original connection was deleted.
 - **Instant Failure Alerts (Slack / Feishu / DingTalk)** — Automatically notifies your team's chat group the moment a delivery fails, with one-click test alerts in Settings.
-- **Built-in Business-Friendly Console (EN / 中文)** — Clean light-mode UI designed for both founders/ops and engineers: Customer Summary cards, step-by-step progress, collapsible raw JSON for developers, 1-minute Connections setup, form-based Send Test, and CSV/JSON export.
 
-![Routes & Targets Manager](./docs/routes-preview.png)
+![Activity & Delivery Details](./docs/dashboard-preview.png)
 
 ---
 

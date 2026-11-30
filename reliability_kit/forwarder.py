@@ -17,22 +17,34 @@ class ForwardResult:
     target_url: str
 
 
+def _format_outbound_body(destination_url: str, payload: Any, summary: str = "") -> Any:
+    """Adapt payload automatically if destination is Slack, Feishu, or DingTalk; otherwise pass raw JSON."""
+    lower = destination_url.lower()
+    if "hooks.slack.com" in lower:
+        return {"text": summary or f"New synced event: {str(payload)[:300]}"}
+    if "feishu.cn" in lower or "larksuite.com" in lower:
+        return {"msg_type": "text", "content": {"text": summary or str(payload)[:300]}}
+    if "dingtalk.com" in lower:
+        return {"msgtype": "text", "text": {"content": summary or str(payload)[:300]}}
+    return payload
+
+
 async def forward_to_destination(
     destination_url: str,
-    payload: dict[str, Any],
+    payload: Any,
     *,
     auth_header: str = "",
     max_attempts: int = 3,
     base_delay: float = 0.05,
     max_delay: float = 2.0,
     timeout_seconds: float = 8.0,
+    summary_text: str = "",
     simulate_override: str | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> ForwardResult:
-    """Forward processed webhook payload to a real HTTP(S) endpoint or internal test sink."""
+    """Forward webhook payload to a real HTTP(S) endpoint (or internal sink in local/demo mode)."""
     attempt_counter = 0
 
-    # Built-in internal sinks allow zero-dependency local testing while keeping real HTTP(S) as the primary path.
     is_internal = destination_url.startswith("internal://") or (
         simulate_override in ("rate_limit_429", "outage_503")
     )
@@ -73,8 +85,7 @@ async def forward_to_destination(
                 target_url=destination_url,
             )
 
-    # Real HTTP(S) upstream forwarding (n8n, HubSpot, Slack, custom FastAPI/Express endpoint)
-    headers = {"Content-Type": "application/json", "User-Agent": "reliability-kit/0.3"}
+    headers = {"Content-Type": "application/json", "User-Agent": "sync-guard/0.4"}
     if auth_header:
         if ":" in auth_header:
             k, v = auth_header.split(":", 1)
@@ -82,11 +93,13 @@ async def forward_to_destination(
         else:
             headers["Authorization"] = auth_header
 
+    outbound = _format_outbound_body(destination_url, payload, summary=summary_text)
+
     async with httpx.AsyncClient(timeout=timeout_seconds, transport=transport) as client:
         async def real_send() -> httpx.Response:
             nonlocal attempt_counter
             attempt_counter += 1
-            return await client.post(destination_url, json=payload, headers=headers)
+            return await client.post(destination_url, json=outbound, headers=headers)
 
         try:
             resp = await request_with_backoff(
@@ -99,7 +112,7 @@ async def forward_to_destination(
                 ok=True,
                 status_code=resp.status_code,
                 retries=max(0, attempt_counter - 1),
-                detail=f"HTTP {resp.status_code} → {destination_url} ({attempt_counter} attempt{'s' if attempt_counter > 1 else ''})",
+                detail=f"HTTP {resp.status_code} -> {destination_url} ({attempt_counter} attempt{'s' if attempt_counter > 1 else ''})",
                 target_url=destination_url,
             )
         except RetryExhaustedError as exc:

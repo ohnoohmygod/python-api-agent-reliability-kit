@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sync Guard — Activity</title>
+  <title>Sync Guard — Health Overview</title>
   <style>
     :root {
       --bg: #fafafa;
@@ -79,12 +79,7 @@
     .ws-name { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
     .ws-env { font-size: 11px; color: var(--muted); }
 
-    .nav-group-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-      padding: 8px 8px 4px;
-    }
+    .nav-group-label { font-size: 11px; font-weight: 500; color: var(--muted); padding: 8px 8px 4px; }
     .nav-item {
       display: flex;
       align-items: center;
@@ -130,16 +125,9 @@
       flex-direction: column;
       gap: 8px;
     }
-    .sys-status {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 0 6px;
-    }
+    .sys-status { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); padding: 0 6px; }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
-    .footer-links { display: flex; gap: 6px; padding: 0 4px; align-items: center; }
+    .footer-links { display: flex; gap: 6px; padding: 0 4px; align-items: center; flex-wrap: wrap; }
     .text-btn {
       background: none;
       border: none;
@@ -178,7 +166,7 @@
       background: var(--bg);
       outline: none;
     }
-    .search-input { width: 215px; }
+    .search-input { width: 210px; }
     .search-input:focus, .select-input:focus { border-color: #a1a1aa; background: var(--surface); }
 
     .lang-switch {
@@ -202,11 +190,7 @@
       cursor: pointer;
       font-family: var(--sans);
     }
-    .lang-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    }
+    .lang-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 
     .btn {
       height: 32px;
@@ -235,6 +219,34 @@
 
     .content { padding: 20px 28px 36px; max-width: 1380px; width: 100%; }
 
+    /* Executive Hero Banner */
+    .hero-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-left { display: flex; align-items: center; gap: 18px; }
+    .ring-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .hero-status { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; }
+    .hero-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .hero-actions { display: flex; align-items: center; gap: 8px; }
+
     /* Metrics Strip */
     .metrics-bar {
       display: grid;
@@ -242,27 +254,47 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       overflow: hidden;
     }
-    .metric-cell { padding: 13px 18px; border-right: 1px solid var(--border); }
+    .metric-cell { padding: 14px 18px; border-right: 1px solid var(--border); }
     .metric-cell:last-child { border-right: none; }
-    .metric-cell.clickable { cursor: pointer; transition: background 0.12s ease; }
+    .metric-cell.clickable { cursor: pointer; }
     .metric-cell.clickable:hover { background: #fafafa; }
     .metric-label { font-size: 12px; color: var(--muted); font-weight: 450; }
     .metric-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-    .metric-val { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .metric-val { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .metric-note { font-size: 11.5px; color: var(--muted); }
+
+    /* Analytics Grid */
+    .analytics-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .chart-pad { padding: 16px 18px; }
+    .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+    .conn-health-list { display: flex; flex-direction: column; }
+    .conn-health-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .conn-health-row:last-child { border-bottom: none; }
+    .conn-top { display: flex; justify-content: space-between; align-items: center; }
+    .conn-name { font-weight: 550; font-size: 13px; display: flex; align-items: center; gap: 7px; }
+    .conn-rate { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+    .health-track { height: 6px; background: #f4f4f5; border-radius: 3px; overflow: hidden; }
+    .health-fill { height: 100%; border-radius: 3px; background: var(--ok-dot); transition: width 0.25s ease; }
+    .health-fill.warn { background: var(--warn-dot); }
+    .health-fill.err { background: var(--err-dot); }
+    .conn-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 
     /* Cards & Split */
     .split { display: grid; grid-template-columns: 1.32fr 1fr; gap: 16px; align-items: start; }
     .split-even { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .card-toolbar {
       padding: 10px 14px;
       border-bottom: 1px solid var(--border);
@@ -274,13 +306,7 @@
     }
     .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-    .seg-group {
-      display: inline-flex;
-      background: var(--sidebar);
-      padding: 2px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
+    .seg-group { display: inline-flex; background: var(--sidebar); padding: 2px; border-radius: 6px; border: 1px solid var(--border); }
     .seg-btn {
       border: none;
       background: transparent;
@@ -292,12 +318,7 @@
       cursor: pointer;
       font-family: var(--sans);
     }
-    .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 550;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    }
+    .seg-btn.active { background: var(--surface); color: var(--text); font-weight: 550; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
 
     /* Table */
     table { width: 100%; border-collapse: collapse; }
@@ -319,7 +340,7 @@
     .mono { font-family: var(--mono); }
     .sub-line { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 
-    /* Tags */
+    /* Tags & Pills */
     .tag {
       display: inline-flex;
       align-items: center;
@@ -333,12 +354,12 @@
     .tag-dot { width: 5px; height: 5px; border-radius: 50%; }
     .tag.processed, .tag.replayed, .tag.active { background: var(--ok-bg); color: var(--ok-fg); }
     .tag.processed .tag-dot, .tag.replayed .tag-dot, .tag.active .tag-dot { background: var(--ok-dot); }
-    .tag.duplicate_ignored, .tag.paused { background: var(--info-bg); color: var(--info-fg); }
-    .tag.duplicate_ignored .tag-dot, .tag.paused .tag-dot { background: var(--info-dot); }
+    .tag.duplicate_ignored, .tag.paused, .tag.queued { background: var(--info-bg); color: var(--info-fg); }
+    .tag.duplicate_ignored .tag-dot, .tag.paused .tag-dot, .tag.queued .tag-dot { background: var(--info-dot); }
     .tag.fallback_used { background: var(--warn-bg); color: var(--warn-fg); }
     .tag.fallback_used .tag-dot { background: var(--warn-dot); }
-    .tag.dlq, .tag.circuit_tripped, .tag.pending, .tag.rejected_auth { background: var(--err-bg); color: var(--err-fg); }
-    .tag.dlq .tag-dot, .tag.circuit_tripped .tag-dot, .tag.pending .tag-dot, .tag.rejected_auth .tag-dot { background: var(--err-dot); }
+    .tag.dlq, .tag.pending, .tag.rejected_auth { background: var(--err-bg); color: var(--err-fg); }
+    .tag.dlq .tag-dot, .tag.pending .tag-dot, .tag.rejected_auth .tag-dot { background: var(--err-dot); }
 
     .pill {
       display: inline-flex;
@@ -355,31 +376,12 @@
     .pill.money { background: var(--ok-bg); color: var(--ok-fg); border-color: #a7f3d0; }
 
     /* Inspector */
-    .inspector-head {
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .inspector-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .inspector-title { font-size: 13px; font-weight: 600; }
     .inspector-body { padding: 16px; }
 
-    /* Customer Summary Box */
-    .summary-box {
-      background: #fafafa;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .summary-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
+    .summary-box { background: #fafafa; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+    .summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
     .summary-email { font-weight: 600; font-size: 13.5px; color: var(--text); }
     .summary-phone { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
     .summary-msg {
@@ -393,38 +395,11 @@
       margin-bottom: 10px;
     }
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sec-head { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.03em; margin: 14px 0 8px; }
 
-    .sec-head {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.03em;
-      margin: 14px 0 8px;
-    }
-
-    /* Step Progress */
     .step-list { display: flex; flex-direction: column; gap: 8px; }
-    .step-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      font-size: 12px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: #fcfcfd;
-      border: 1px solid var(--border-subtle);
-    }
-    .step-icon {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 10px;
-      font-weight: 700;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
+    .step-item { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; padding: 6px 8px; border-radius: 6px; background: #fcfcfd; border: 1px solid var(--border-subtle); }
+    .step-icon { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
     .step-icon.ok { background: var(--ok-bg); color: var(--ok-fg); }
     .step-icon.warn { background: var(--warn-bg); color: var(--warn-fg); }
     .step-icon.skipped { background: var(--info-bg); color: var(--info-fg); }
@@ -432,20 +407,8 @@
     .step-title { font-weight: 550; color: var(--text); }
     .step-desc { font-size: 11.5px; color: var(--muted); }
 
-    /* Collapsible Advanced Details */
-    details.adv-box {
-      margin-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 10px;
-    }
-    details.adv-box summary {
-      cursor: pointer;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 500;
-      user-select: none;
-      list-style: none;
-    }
+    details.adv-box { margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+    details.adv-box summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 500; user-select: none; list-style: none; }
     details.adv-box summary::-webkit-details-marker { display: none; }
     details.adv-box summary::before { content: "▸ "; display: inline-block; width: 12px; }
     details.adv-box[open] summary::before { content: "▾ "; }
@@ -465,21 +428,8 @@
       margin-top: 8px;
     }
 
-    /* Setup Banner */
-    .guide-banner {
-      background: #fafafa;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 11px 13px;
-      font-size: 12px;
-      color: var(--text-2);
-    }
-    .guide-url-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .guide-banner { background: #fafafa; border: 1px solid var(--border); border-radius: 6px; padding: 11px 13px; font-size: 12px; color: var(--text-2); }
+    .guide-url-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
     .guide-url {
       flex: 1;
       background: var(--surface);
@@ -494,11 +444,9 @@
       white-space: nowrap;
     }
 
-    /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Forms */
     .form-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
@@ -522,53 +470,19 @@
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
     .check-row input { width: auto; }
 
-    /* Presets */
     .pg-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
-    .preset-item {
-      width: 100%;
-      text-align: left;
-      padding: 10px 13px;
-      border: none;
-      border-bottom: 1px solid var(--border-subtle);
-      background: var(--surface);
-      cursor: pointer;
-    }
+    .preset-item { width: 100%; text-align: left; padding: 10px 13px; border: none; border-bottom: 1px solid var(--border-subtle); background: var(--surface); cursor: pointer; }
     .preset-item:last-child { border-bottom: none; }
     .preset-item:hover { background: #fafafa; }
     .preset-item.active { background: #f4f4f5; }
     .preset-title { font-weight: 550; font-size: 12.5px; color: var(--text); }
     .preset-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .result-banner {
-      border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid var(--border);
-      background: #fafafa;
-    }
+    .result-banner { border-radius: 6px; padding: 10px 12px; font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); background: #fafafa; }
 
-    /* Modal for Edit & Retry */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 9, 11, 0.35);
-      display: none;
-      place-items: center;
-      z-index: 60;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.4); display: none; place-items: center; z-index: 60; }
     .modal-backdrop.open { display: grid; }
-    .modal-card {
-      width: 480px;
-      max-width: 92vw;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
-      overflow: hidden;
-    }
+    .modal-card { width: 460px; max-width: 92vw; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16); overflow: hidden; }
 
     .toast {
       position: fixed;
@@ -597,12 +511,18 @@
         <div class="ws-mark">SG</div>
         <div>
           <div class="ws-name">Sync Guard</div>
-          <div class="ws-env" data-i18n="ws_env">Auto-sync protection</div>
+          <div class="ws-env" data-i18n="ws_env">Workflow Health Monitor</div>
         </div>
       </div>
 
       <div class="nav-group-label" data-i18n="nav_obs">Monitor</div>
-      <button class="nav-item active" id="nav-logs" onclick="switchView('logs')">
+      <button class="nav-item active" id="nav-overview" onclick="switchView('overview')">
+        <span class="nav-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span data-i18n="nav_overview">Health Overview</span>
+        </span>
+      </button>
+      <button class="nav-item" id="nav-logs" onclick="switchView('logs')">
         <span class="nav-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           <span data-i18n="nav_logs">Activity</span>
@@ -640,12 +560,13 @@
 
       <div class="sidebar-footer">
         <div class="sys-status"><span class="status-dot"></span><span data-i18n="sys_healthy">Running smoothly</span></div>
-        <div class="footer-links">
-          <button class="text-btn" onclick="seedScenarios()" data-i18n="btn_seed">Load demo</button>
-          <span style="color:#d4d4d8">·</span>
-          <button class="text-btn" onclick="resetStore()" data-i18n="btn_clear">Clear</button>
-          <span style="color:#d4d4d8">·</span>
+        <div class="footer-links" id="footer-links">
+          <button class="text-btn demo-only" onclick="seedScenarios()" data-i18n="btn_seed">Load demo</button>
+          <span class="demo-only" style="color:#d4d4d8">·</span>
+          <button class="text-btn demo-only" onclick="resetStore()" data-i18n="btn_clear">Clear</button>
+          <span class="demo-only" style="color:#d4d4d8">·</span>
           <a class="text-btn" href="/docs" target="_blank">API ↗</a>
+          <button class="text-btn" id="btn-logout" style="display:none;" onclick="logoutAdmin()" data-i18n="btn_logout">Sign out</button>
         </div>
       </div>
     </aside>
@@ -654,53 +575,119 @@
     <div class="main">
       <header class="header">
         <div>
-          <h1 class="page-title" id="page-title">Activity</h1>
-          <p class="page-sub" id="page-sub">Track every incoming lead or order, stop duplicates, and confirm safe delivery</p>
+          <h1 class="page-title" id="page-title">Health Overview</h1>
+          <p class="page-sub" id="page-sub">Real-time health of your customer syncs, duplicate protection, and automatic recoveries</p>
         </div>
         <div class="header-actions">
-          <input class="search-input" id="search-box" type="text" placeholder="Search by customer email or message…" oninput="renderTraces()" />
+          <input class="search-input" id="search-box" type="text" style="display:none;" placeholder="Search customer or message…" oninput="renderTraces()" />
           <div class="lang-switch" role="group" aria-label="Language">
             <button class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
             <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">中文</button>
           </div>
-          <button class="btn primary" onclick="switchView('tester')" data-i18n="btn_send_test">Send test</button>
+          <button class="btn primary demo-only" onclick="switchView('tester')" data-i18n="btn_send_test">Send test</button>
         </div>
       </header>
 
       <div class="content">
-        <!-- VIEW 1: Activity -->
-        <section class="view active" id="view-logs">
+        <!-- VIEW 0: Executive Health Overview -->
+        <section class="view active" id="view-overview">
+          <div class="hero-banner">
+            <div class="hero-left">
+              <div class="ring-wrap">
+                <svg width="66" height="66" viewBox="0 0 66 66">
+                  <circle cx="33" cy="33" r="27" fill="none" stroke="#f1f1f4" stroke-width="6"/>
+                  <circle id="hero-ring" cx="33" cy="33" r="27" fill="none" stroke="#10b981" stroke-width="6"
+                          stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0"
+                          transform="rotate(-90 33 33)"/>
+                </svg>
+                <div class="ring-label" id="hero-pct">100%</div>
+              </div>
+              <div>
+                <div class="hero-status" id="hero-status">All workflows are healthy</div>
+                <div class="hero-desc" id="hero-desc">Every incoming customer lead and payment event is being delivered safely.</div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn" onclick="switchView('logs')" data-i18n="ov_view_logs">View Activity</button>
+              <button class="btn primary" id="hero-retry-btn" style="display:none;" onclick="switchView('dlq')" data-i18n="ov_review_retry">Review &amp; Retry →</button>
+            </div>
+          </div>
+
           <div class="metrics-bar">
             <div class="metric-cell">
-              <div class="metric-label" data-i18n="m_ingested">Total received</div>
+              <div class="metric-label" data-i18n="m_ingested">Total protected</div>
               <div class="metric-row">
-                <span class="metric-val" id="m-total">0</span>
-                <span class="metric-note" id="m-processed">0 delivered</span>
+                <span class="metric-val" id="ov-total">0</span>
+                <span class="metric-note" id="ov-delivered">0 delivered</span>
               </div>
             </div>
             <div class="metric-cell">
               <div class="metric-label" data-i18n="m_dupes">Duplicates stopped</div>
               <div class="metric-row">
-                <span class="metric-val" id="m-dupes">0</span>
-                <span class="metric-note" id="m-keys">0 protected</span>
+                <span class="metric-val" id="ov-dupes">0</span>
+                <span class="metric-note" id="ov-keys">0 active locks</span>
               </div>
             </div>
             <div class="metric-cell">
               <div class="metric-label" data-i18n="m_recoveries">Auto-recovered</div>
               <div class="metric-row">
-                <span class="metric-val" id="m-recoveries">0</span>
-                <span class="metric-note" id="m-rec-detail">0 backup · 0 retries</span>
+                <span class="metric-val" id="ov-recoveries">0</span>
+                <span class="metric-note" id="ov-rec-detail">0 backup · 0 retries</span>
               </div>
             </div>
             <div class="metric-cell clickable" onclick="switchView('dlq')">
               <div class="metric-label" data-i18n="m_retry">Needs retry</div>
               <div class="metric-row">
-                <span class="metric-val" id="m-dlq-val">0</span>
-                <span class="metric-note" id="m-dlq-note">All clear</span>
+                <span class="metric-val" id="ov-dlq">0</span>
+                <span class="metric-note" id="ov-dlq-note">All clear</span>
               </div>
             </div>
           </div>
 
+          <div class="analytics-grid">
+            <div class="card">
+              <div class="card-toolbar">
+                <span style="font-weight:600;font-size:13px;" data-i18n="ov_chart_title">Delivery Health Timeline</span>
+                <div class="legend">
+                  <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span><span data-i18n="f_processed">Delivered</span></span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#a1a1aa"></span><span data-i18n="f_duplicate">Duplicates</span></span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#d97706"></span><span data-i18n="f_fallback">Backup</span></span>
+                  <span class="legend-item"><span class="legend-swatch" style="background:#dc2626"></span><span data-i18n="f_dlq">Failed</span></span>
+                </div>
+              </div>
+              <div class="chart-pad" id="ov-chart-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-toolbar">
+                <span style="font-weight:600;font-size:13px;" data-i18n="ov_conn_title">Connection Health</span>
+                <button class="text-btn" onclick="switchView('routes')" data-i18n="ov_manage">Manage →</button>
+              </div>
+              <div class="conn-health-list" id="ov-conn-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-toolbar">
+              <span style="font-weight:600;font-size:13px;" data-i18n="ov_recent_title">Recent Customer Activity</span>
+              <button class="text-btn" onclick="switchView('logs')" data-i18n="ov_see_all">See all →</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="th_event">Connection</th>
+                  <th data-i18n="th_contact">Customer &amp; Summary</th>
+                  <th data-i18n="th_outcome">Status</th>
+                  <th style="text-align:right" data-i18n="th_time">Time</th>
+                </tr>
+              </thead>
+              <tbody id="ov-recent-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 1: Activity -->
+        <section class="view" id="view-logs">
           <div class="split">
             <div class="card">
               <div class="card-toolbar">
@@ -712,10 +699,10 @@
                     <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Backup</button>
                     <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">Failed</button>
                   </div>
-                  <select class="select-input" id="route-filter" style="height:28px;font-size:11.5px;max-width:120px;" onchange="setRouteFilter(this.value)"></select>
+                  <select class="select-input" id="route-filter" style="height:28px;font-size:11.5px;max-width:125px;" onchange="setRouteFilter(this.value)"></select>
                 </div>
                 <div class="toolbar-right">
-                  <button class="btn sm" id="btn-live" onclick="toggleAutoRefresh()" data-i18n="btn_live_off">Auto-refresh: Off</button>
+                  <button class="btn sm" id="btn-live" onclick="toggleAutoRefresh()" data-i18n="btn_live_off">Live: Off</button>
                   <a class="btn sm" href="/api/traces/export?format=csv" data-i18n="btn_export_csv">Export CSV</a>
                 </div>
               </div>
@@ -779,14 +766,25 @@
                   </div>
                 </div>
 
-                <div class="field">
-                  <label data-i18n="rt_name">Connection Name</label>
-                  <input id="rt-name" type="text" placeholder="e.g. HubSpot Lead Sync" />
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="rt_name">Connection Name</label>
+                    <input id="rt-name" type="text" placeholder="e.g. HubSpot Lead Sync" />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="rt_source">Source Type</label>
+                    <select id="rt-source">
+                      <option value="hubspot_webhook">HubSpot (Native v3)</option>
+                      <option value="stripe_webhook">Stripe (Native v1)</option>
+                      <option value="n8n_workflow">n8n / Make</option>
+                      <option value="generic">Generic Webhook</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="field">
                   <label data-i18n="rt_dest_url">Where to send data (Target URL)</label>
                   <input id="rt-dest" class="mono-input" type="text" placeholder="https://n8n.yourdomain.com/webhook/leads" />
-                  <div class="field-hint" data-i18n="rt_dest_hint">Paste your n8n, Slack, HubSpot, or app link (keep internal://sink/ok to test locally)</div>
+                  <div class="field-hint" data-i18n="rt_dest_hint">Paste your n8n, Slack, Feishu, or backend API URL</div>
                 </div>
 
                 <div style="display:flex;gap:18px;padding:2px 0;">
@@ -797,26 +795,22 @@
                 <details class="adv-box" style="margin-top:4px;">
                   <summary data-i18n="rt_adv_toggle">Advanced settings (security secret, retries &amp; curl)</summary>
                   <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
-                    <div class="form-row-2">
-                      <div class="field">
-                        <label data-i18n="rt_slug">Short Link Name</label>
-                        <input id="rt-slug" class="mono-input" type="text" placeholder="hubspot-leads" />
-                      </div>
-                      <div class="field">
-                        <label data-i18n="rt_source">Source Label</label>
-                        <input id="rt-source" class="mono-input" type="text" placeholder="hubspot_webhook" />
-                      </div>
+                    <div class="field">
+                      <label data-i18n="rt_slug">Short Link Name</label>
+                      <input id="rt-slug" class="mono-input" type="text" placeholder="hubspot-leads" />
                     </div>
                     <div class="field">
                       <label data-i18n="rt_auth">Target Access Header (Optional)</label>
-                      <input id="rt-auth" class="mono-input" type="text" placeholder="Bearer sk-..." />
+                      <input id="rt-auth" class="mono-input" type="password" placeholder="Leave blank to keep existing" />
+                      <div class="field-hint" id="rt-auth-hint"></div>
                     </div>
                     <div class="field">
-                      <label data-i18n="rt_secret">Security Secret (Optional)</label>
+                      <label data-i18n="rt_secret">Security Signing Secret (Optional)</label>
                       <div class="input-with-btn">
-                        <input id="rt-secret" class="mono-input" type="text" placeholder="Leave blank if not needed" />
+                        <input id="rt-secret" class="mono-input" type="password" placeholder="Leave blank to keep existing" />
                         <button class="btn sm" type="button" onclick="generateRouteSecret()" data-i18n="rt_gen_secret">Generate</button>
                       </div>
+                      <div class="field-hint" id="rt-secret-hint"></div>
                     </div>
                     <div class="form-row-2">
                       <div class="field">
@@ -866,7 +860,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: Send Test (Zero JSON required!) -->
+        <!-- VIEW 4: Send Test -->
         <section class="view" id="view-tester">
           <div class="pg-grid">
             <div class="card">
@@ -896,14 +890,13 @@
                   <label data-i18n="pg_message">Customer Message</label>
                   <textarea id="pg-message" placeholder="Describe what the customer wrote..."></textarea>
                 </div>
-
                 <div id="pg-result-wrap" style="display:none;">
                   <div class="result-banner">
                     <span id="pg-result-summary" style="font-weight:500;"></span>
                     <button class="btn sm" onclick="switchView('logs')" data-i18n="pg_view_activity">View in Activity →</button>
                   </div>
                   <details class="adv-box">
-                    <summary data-i18n="adv_json_toggle">Developer details (Raw JSON)</summary>
+                    <summary data-i18n="adv_json_toggle">Developer details (Trace ID &amp; Raw JSON)</summary>
                     <pre class="code-block" id="pg-result"></pre>
                   </details>
                 </div>
@@ -973,6 +966,25 @@
     </div>
   </div>
 
+  <!-- Admin Login Modal (shown when ADMIN_API_KEY is configured) -->
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal-card">
+      <div class="inspector-head">
+        <span class="inspector-title">Sign in to Sync Guard</span>
+      </div>
+      <div class="form-pad">
+        <p style="font-size:12.5px;color:var(--text-2);">Enter your workspace Admin Key (`ADMIN_API_KEY`) to view customer logs and manage connections.</p>
+        <div class="field">
+          <label>Admin Key</label>
+          <input id="login-key" class="mono-input" type="password" placeholder="Paste ADMIN_API_KEY" onkeydown="if(event.key==='Enter')submitLogin()" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn primary" onclick="submitLogin()">Sign in</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit & Retry Modal -->
   <div class="modal-backdrop" id="edit-modal">
     <div class="modal-card">
@@ -1006,9 +1018,10 @@
   <script>
     const I18N = {
       en: {
-        doc_title: 'Sync Guard — Activity',
-        ws_env: 'Auto-sync protection',
+        doc_title: 'Sync Guard — Health Overview',
+        ws_env: 'Workflow Health Monitor',
         nav_obs: 'Monitor',
+        nav_overview: 'Health Overview',
         nav_logs: 'Activity',
         nav_routes: 'Connections',
         nav_dlq: 'Needs Retry',
@@ -1018,21 +1031,34 @@
         sys_healthy: 'Running smoothly',
         btn_seed: 'Load demo',
         btn_clear: 'Clear',
+        btn_logout: 'Sign out',
         btn_send_test: 'Send test',
         search_ph: 'Search customer or message…',
         view_titles: {
+          overview: ['Health Overview', 'Real-time health of your customer syncs, duplicate protection, and automatic recoveries'],
           logs: ['Activity', 'Track every incoming lead or order, stop duplicates, and confirm safe delivery'],
           routes: ['Connections', 'Choose where incoming data from HubSpot, Stripe, or n8n should be forwarded'],
           dlq: ['Needs Retry', 'Items safely saved during outages — fix typos or click Retry when your app is back'],
-          tester: ['Send Test', 'Try common real-world scenarios and see how Sync Guard protects your workflow'],
+          tester: ['Send Test', 'Try common real-world scenarios in sandbox mode without affecting live alerts'],
           settings: ['Settings', 'Set up instant failure alerts (Slack/Feishu) and optional AI message reading'],
         },
-        m_ingested: 'Total received',
+        ov_healthy: 'All workflows are healthy',
+        ov_attention: n => `${n} item${n === 1 ? '' : 's'} waiting for retry`,
+        ov_desc_ok: (r, tot) => `${r} active connections protecting ${tot} incoming customer events with zero dropped leads.`,
+        ov_desc_warn: (n, r) => `${r} active connections running. ${n} failed delivery safely saved in Needs Retry.`,
+        ov_view_logs: 'View Activity',
+        ov_review_retry: 'Review & Retry →',
+        ov_chart_title: 'Delivery Health Timeline',
+        ov_conn_title: 'Connection Health',
+        ov_manage: 'Manage →',
+        ov_recent_title: 'Recent Customer Activity',
+        ov_see_all: 'See all →',
+        m_ingested: 'Total protected',
         m_dupes: 'Duplicates stopped',
         m_recoveries: 'Auto-recovered',
         m_retry: 'Needs retry',
         m_ok_unit: n => `${n} delivered`,
-        m_ttl_unit: n => `${n} protected`,
+        m_ttl_unit: n => `${n} active locks`,
         m_rec_unit: (f, r) => `${f} backup · ${r} retries`,
         m_dlq_waiting: n => n > 0 ? 'Click to review →' : 'All clear',
         f_all: 'All',
@@ -1065,10 +1091,10 @@
         rt_slug: 'Short Link Name',
         rt_name: 'Connection Name',
         rt_dest_url: 'Where to send data (Target URL)',
-        rt_dest_hint: 'Paste your n8n, Slack, HubSpot, or app link (keep internal://sink/ok to test locally)',
+        rt_dest_hint: 'Paste your n8n, Slack, Feishu, or backend API URL',
         rt_auth: 'Target Access Header (Optional)',
-        rt_source: 'Source Label',
-        rt_secret: 'Security Secret (Optional)',
+        rt_source: 'Source Type',
+        rt_secret: 'Security Signing Secret (Optional)',
         rt_gen_secret: 'Generate',
         rt_retries: 'Retry Attempts',
         rt_ttl: 'Duplicate Window (sec)',
@@ -1127,7 +1153,7 @@
           duplicate_ignored: 'Duplicate',
           fallback_used: 'Backup Rules',
           dlq: 'Needs Retry',
-          circuit_tripped: 'Paused (Loop)',
+          queued: 'Sending…',
           rejected_auth: 'Blocked',
           pending: 'Waiting',
           replayed: 'Sent',
@@ -1137,7 +1163,6 @@
         step_names: {
           'HMAC Signature Verify': 'Security Check',
           'Normalize & Dedupe': 'Duplicate Check',
-          'Agent Loop Guard': 'Safety Limit',
           'LLM Schema Guard': 'AI Info Extraction',
           'CRM Sync (Backoff)': 'Send to Destination',
         },
@@ -1147,22 +1172,23 @@
           fallback: ['AI Formatting Error', 'AI returns messy text — backup rules keep it running'],
           rate429: ['Busy Server (Rate Limit)', 'Destination asks to slow down — auto-retries and succeeds'],
           outage503: ['Destination Down → Save', 'Target is offline — saved safely in Needs Retry'],
-          loop: ['Runaway Automation Loop', 'Stops infinite loop before wasting AI credits'],
         },
         toast_delivered: s => `Done: ${s}`,
         toast_replayed: s => `Retry result: ${s}`,
         toast_replay_all: (ok, tot) => `Retried ${ok} of ${tot} items`,
-        toast_seeded: 'Loaded 6 realistic examples',
+        toast_seeded: 'Loaded 5 realistic examples',
         toast_cleared: 'Cleared activity history',
         toast_copied: 'Copied to clipboard',
         toast_route_saved: s => `Saved connection: ${s}`,
         toast_route_deleted: s => `Deleted connection: ${s}`,
         toast_settings_saved: 'Settings saved',
+        confirm_clear: 'Clear all activity logs and saved retry items?',
       },
       zh: {
-        doc_title: 'Sync Guard — 同步记录',
-        ws_env: '业务同步保护',
-        nav_obs: '日常监控',
+        doc_title: 'Sync Guard — 流程健康监控大盘',
+        ws_env: '业务流程健康监控',
+        nav_obs: '核心监控',
+        nav_overview: '监控大盘',
         nav_logs: '同步记录',
         nav_routes: '数据通道',
         nav_dlq: '失败待补发',
@@ -1172,16 +1198,29 @@
         sys_healthy: '运行正常',
         btn_seed: '加载示例',
         btn_clear: '清空',
+        btn_logout: '退出登录',
         btn_send_test: '发一条测试',
         search_ph: '搜索客户邮箱、留言内容…',
         view_titles: {
+          overview: ['监控大盘', '一眼掌握全流程健康度、客户送达率、重复拦截与自动恢复情况'],
           logs: ['同步记录', '像查快递一样追踪每一条客户线索与订单，拦截重复并确保送达'],
           routes: ['数据通道', '配置 HubSpot、Stripe 或表单的数据要转发到哪里，一键复制接入链接'],
           dlq: ['失败待补发', '目标系统故障时自动帮你兜住的客户数据，改完错别字或点一下就能补发'],
-          tester: ['模拟测试', '不用写代码，直接选一个常见翻车场景发送测试，查看保护效果'],
+          tester: ['模拟测试', '沙盒模式体验常见翻车场景，不会打扰生产告警群'],
           settings: ['通知与设置', '配置失败主动告警（飞书/Slack/钉钉）以及可选的 AI 留言识别'],
         },
-        m_ingested: '共收到消息',
+        ov_healthy: '全流程运行健康',
+        ov_attention: n => `有 ${n} 条客户记录待补发`,
+        ov_desc_ok: (r, tot) => `${r} 条数据通道运行正常，已安全保护 ${tot} 条客户线索与订单，零丢单。`,
+        ov_desc_warn: (n, r) => `${r} 条通道运行中；有 ${n} 条投递失败记录已安全暂存，随时可一键补发。`,
+        ov_view_logs: '查看同步记录',
+        ov_review_retry: '前往一键补发 →',
+        ov_chart_title: '投递健康趋势',
+        ov_conn_title: '各通道健康度',
+        ov_manage: '管理通道 →',
+        ov_recent_title: '最新客户动态',
+        ov_see_all: '查看全部 →',
+        m_ingested: '累计保护消息',
         m_dupes: '已拦截重复',
         m_recoveries: '自动修复次数',
         m_retry: '失败待补发',
@@ -1195,8 +1234,8 @@
         f_fallback: '备用规则',
         f_dlq: '待补发',
         all_routes: '全部通道',
-        btn_live_off: '自动刷新：关',
-        btn_live_on: '自动刷新：5秒',
+        btn_live_off: '自动刷新: 关',
+        btn_live_on: '自动刷新: 5s',
         btn_export_csv: '导出表格',
         th_event: '数据通道',
         th_contact: '客户与业务摘要',
@@ -1219,9 +1258,9 @@
         rt_slug: '通道短名称',
         rt_name: '通道名称',
         rt_dest_url: '目标接收地址（URL）',
-        rt_dest_hint: '粘贴你的 n8n、Slack、HubSpot 或业务系统地址（本地体验可保留 internal://sink/ok）',
+        rt_dest_hint: '粘贴你的 n8n、Slack、飞书或业务后端接口地址',
         rt_auth: '目标访问密钥（可选）',
-        rt_source: '来源备注',
+        rt_source: '来源协议',
         rt_secret: '安全校验密钥（可选）',
         rt_gen_secret: '自动生成',
         rt_retries: '失败重试次数',
@@ -1281,7 +1320,7 @@
           duplicate_ignored: '已拦截重复',
           fallback_used: '备用规则处理',
           dlq: '待补发',
-          circuit_tripped: '异常已拦截',
+          queued: '投递中…',
           rejected_auth: '校验未通过',
           pending: '待补发',
           replayed: '已补发',
@@ -1291,7 +1330,6 @@
         step_names: {
           'HMAC Signature Verify': '安全校验',
           'Normalize & Dedupe': '重复检查',
-          'Agent Loop Guard': '防卡死保护',
           'LLM Schema Guard': 'AI 信息提取',
           'CRM Sync (Backoff)': '发送到目标系统',
         },
@@ -1301,29 +1339,30 @@
           fallback: ['AI 返回格式异常', 'AI 偶尔说废话时自动切备用规则，业务不中断'],
           rate429: ['目标系统繁忙限流', '遇到限流自动稍等重试，最终成功送达'],
           outage503: ['目标系统宕机 → 暂存', '对方彻底断网时自动存入“失败待补发”，不丢单'],
-          loop: ['流程死循环保护', '检测到异常死循环立即叫停，避免白烧 AI 费用'],
         },
         toast_delivered: s => `处理结果：${s}`,
         toast_replayed: s => `补发结果：${s}`,
         toast_replay_all: (ok, tot) => `已完成补发：${ok}/${tot} 条成功`,
-        toast_seeded: '已加载 6 条典型业务示例',
+        toast_seeded: '已加载 5 条典型业务示例',
         toast_cleared: '已清空记录',
         toast_copied: '已复制到剪贴板',
         toast_route_saved: s => `已保存通道：${s}`,
         toast_route_deleted: s => `已删除通道：${s}`,
         toast_settings_saved: '设置已保存',
+        confirm_clear: '确认清空所有同步记录与待补发队列吗？',
       }
     };
 
     const urlLang = new URLSearchParams(window.location.search).get('lang');
     let currentLang = (urlLang === 'zh' || urlLang === 'en') ? urlLang : (localStorage.getItem('rk_lang') || 'en');
-    let currentView = 'logs';
+    let currentView = 'overview';
     let currentFilter = 'all';
     let currentRouteFilter = 'all';
+    let demoMode = true;
     let tracesCache = [];
     let routesCache = [];
     let dlqCache = [];
-    let metricsCache = null;
+    let analyticsCache = null;
     let settingsCache = null;
     let selectedTraceId = null;
     let selectedPresetId = 'happy';
@@ -1332,60 +1371,11 @@
     let autoRefreshTimer = null;
 
     const PRESETS = [
-      {
-        id: 'happy',
-        email: 'alex.rivera@cloudscale.io',
-        phone: '(415) 555-0192',
-        message: 'Need HubSpot sync stabilized before launch, fixed budget $250',
-        mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```',
-        simulate_upstream: 'ok',
-        key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}`,
-      },
-      {
-        id: 'duplicate',
-        email: 'sarah.chen@acmeops.io',
-        phone: '+1 415-890-2311',
-        message: 'Duplicate form submission from customer double-click',
-        mock_llm_raw: null,
-        simulate_upstream: 'ok',
-        key: () => 'evt_hs_9012',
-      },
-      {
-        id: 'fallback',
-        email: 'maya@pipelinehq.com',
-        phone: '(646) 555-0148',
-        message: 'Urgent 429 error in invoice sync workflow, budget $180',
-        mock_llm_raw: 'Apologies, I cannot format JSON right now...',
-        simulate_upstream: 'ok',
-        key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}`,
-      },
-      {
-        id: 'rate429',
-        email: 'ops@metricflow.io',
-        phone: '+1 312-555-0133',
-        message: 'CRM sync hits rate limits every hour, budget $220',
-        mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}',
-        simulate_upstream: 'rate_limit_429',
-        key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}`,
-      },
-      {
-        id: 'outage503',
-        email: 'eng@harborops.co',
-        phone: '(617) 555-0166',
-        message: 'Pipedrive is offline during batch import, budget $200',
-        mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}',
-        simulate_upstream: 'outage_503',
-        key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}`,
-      },
-      {
-        id: 'loop',
-        email: 'agent@foundryai.dev',
-        phone: '(206) 555-0190',
-        message: 'AI automation stuck in infinite retry loop',
-        mock_llm_raw: null,
-        simulate_upstream: 'agent_loop',
-        key: () => `evt_agent_${Math.floor(1000 + Math.random() * 9000)}`,
-      },
+      { id: 'happy', email: 'alex.rivera@cloudscale.io', phone: '(415) 555-0192', message: 'Need HubSpot sync stabilized before launch, fixed budget $250', mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```', simulate_upstream: 'ok', key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'duplicate', email: 'sarah.chen@acmeops.io', phone: '+1 415-890-2311', message: 'Duplicate form submission from customer double-click', mock_llm_raw: null, simulate_upstream: 'ok', key: () => 'evt_hs_9012' },
+      { id: 'fallback', email: 'maya@pipelinehq.com', phone: '(646) 555-0148', message: 'Urgent 429 error in invoice sync workflow, budget $180', mock_llm_raw: 'Apologies, I cannot format JSON right now...', simulate_upstream: 'ok', key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'rate429', email: 'ops@metricflow.io', phone: '+1 312-555-0133', message: 'CRM sync hits rate limits every hour, budget $220', mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}', simulate_upstream: 'rate_limit_429', key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'outage503', email: 'eng@harborops.co', phone: '(617) 555-0166', message: 'Pipedrive is offline during batch import, budget $200', mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}', simulate_upstream: 'outage_503', key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}` },
     ];
 
     function t(key) { return I18N[currentLang][key]; }
@@ -1410,21 +1400,24 @@
       return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
+    function humanizeReason(reason) {
+      const r = String(reason || '');
+      const zh = currentLang === 'zh';
+      if (r.includes('503') || r.includes('Upstream failed')) return zh ? '目标系统暂时无响应（已自动暂存）' : 'Destination was temporarily down (saved safely)';
+      return r;
+    }
+
     function humanizeStepDetail(step) {
       const d = step.detail || '';
       const zh = currentLang === 'zh';
       if (step.name === 'HMAC Signature Verify') {
-        if (d.includes('disabled')) return zh ? '未启用签名校验（可选）' : 'Optional check skipped';
+        if (d.includes('disabled') || d.includes('sandbox')) return zh ? '未启用签名校验（可选）' : 'Optional check skipped';
         if (d.includes('verified')) return zh ? '签名校验通过' : 'Verified authentic sender';
         return zh ? '签名不匹配，已拦截' : 'Signature mismatch — blocked';
       }
       if (step.name === 'Normalize & Dedupe') {
         if (d.includes('hit=true')) return zh ? '发现重复提交，已自动拦截' : 'Duplicate found — blocked automatically';
         return zh ? '新记录，无重复' : 'Unique record — no duplicate found';
-      }
-      if (step.name === 'Agent Loop Guard') {
-        if (step.status === 'error') return zh ? '检测到异常死循环，已自动叫停' : 'Infinite loop detected — stopped safely';
-        return zh ? '运行正常，未触发上限' : 'Within normal safety limit';
       }
       if (step.name === 'LLM Schema Guard') {
         if (d.includes('disabled')) return zh ? '该通道未开启 AI 提取' : 'AI extraction disabled on this connection';
@@ -1466,7 +1459,7 @@
       renderPresets();
       renderRouteDropdowns();
       renderRoutesTable();
-      if (metricsCache) renderMetrics(metricsCache);
+      if (analyticsCache) renderOverview(analyticsCache);
       renderTraces();
       renderDlq(dlqCache);
       if (settingsCache) renderSettings(settingsCache);
@@ -1481,7 +1474,7 @@
 
     function switchView(name) {
       currentView = name;
-      ['logs', 'routes', 'dlq', 'tester', 'settings'].forEach(v => {
+      ['overview', 'logs', 'routes', 'dlq', 'tester', 'settings'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('active', v === name);
         document.getElementById(`nav-${v}`).classList.toggle('active', v === name);
       });
@@ -1504,6 +1497,168 @@
       }
     }
 
+    // --- Executive Overview ---
+    function renderOverview(data) {
+      const m = data.metrics;
+      const pct = m.success_rate_pct;
+      const circ = 169.65;
+      const offset = circ * (1 - Math.max(0, Math.min(100, pct)) / 100);
+      const ring = document.getElementById('hero-ring');
+      ring.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      ring.setAttribute('stroke', m.dlq_pending > 0 ? '#d97706' : '#10b981');
+      document.getElementById('hero-pct').textContent = `${Math.round(pct)}%`;
+
+      document.getElementById('hero-status').textContent = m.dlq_pending > 0
+        ? I18N[currentLang].ov_attention(m.dlq_pending)
+        : t('ov_healthy');
+      document.getElementById('hero-desc').textContent = m.dlq_pending > 0
+        ? I18N[currentLang].ov_desc_warn(m.dlq_pending, m.active_routes)
+        : I18N[currentLang].ov_desc_ok(m.active_routes, m.total_events);
+      document.getElementById('hero-retry-btn').style.display = m.dlq_pending > 0 ? 'inline-flex' : 'none';
+
+      document.getElementById('cnt-logs').textContent = m.total_events;
+      document.getElementById('cnt-dlq').textContent = m.dlq_pending;
+      document.getElementById('ov-total').textContent = m.total_events;
+      document.getElementById('ov-delivered').textContent = I18N[currentLang].m_ok_unit(m.processed);
+      document.getElementById('ov-dupes').textContent = m.duplicates_blocked;
+      document.getElementById('ov-keys').textContent = I18N[currentLang].m_ttl_unit(m.active_idempotency_keys);
+      document.getElementById('ov-recoveries').textContent = m.fallbacks_triggered + m.total_retries;
+      document.getElementById('ov-rec-detail').textContent = I18N[currentLang].m_rec_unit(m.fallbacks_triggered, m.total_retries);
+      const dlqEl = document.getElementById('ov-dlq');
+      dlqEl.textContent = m.dlq_pending;
+      dlqEl.style.color = m.dlq_pending > 0 ? 'var(--err-fg)' : 'var(--ok-fg)';
+      document.getElementById('ov-dlq-note').textContent = I18N[currentLang].m_dlq_waiting(m.dlq_pending);
+
+      renderTimelineSvg(data.timeline || [], m);
+      renderConnectionHealth(data.connections || []);
+    }
+
+    function renderTimelineSvg(buckets, m) {
+      const container = document.getElementById('ov-chart-container');
+      // If only 1 time bucket exists (e.g. freshly seeded), render a clean status breakdown bar chart instead of 1 lonely bar
+      let bars = buckets;
+      if (bars.length <= 1) {
+        const categories = [
+          { label: t('f_processed'), val: m.processed, color: '#10b981' },
+          { label: t('f_duplicate'), val: m.duplicates_blocked, color: '#a1a1aa' },
+          { label: t('f_fallback'), val: m.fallbacks_triggered, color: '#d97706' },
+          { label: t('f_dlq'), val: m.failed_events, color: '#dc2626' },
+        ];
+        const maxV = Math.max(1, ...categories.map(c => c.val));
+        const W = 520, H = 185, padL = 28, padB = 28, padT = 16;
+        const plotH = H - padB - padT;
+        const slot = (W - padL - 20) / categories.length;
+        const barW = Math.min(54, slot * 0.48);
+
+        const rects = categories.map((c, i) => {
+          const h = Math.max(c.val > 0 ? 6 : 2, (c.val / maxV) * plotH);
+          const x = padL + i * slot + (slot - barW) / 2;
+          const y = padT + plotH - h;
+          return `
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${c.color}" opacity="0.9"/>
+            <text x="${x + barW / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#09090b" font-family="ui-monospace,monospace">${c.val}</text>
+            <text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#71717a">${escapeHtml(c.label)}</text>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;">
+            <line x1="${padL}" y1="${padT + plotH}" x2="${W - 12}" y2="${padT + plotH}" stroke="#e4e4e7" stroke-width="1"/>
+            <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - 12}" y2="${padT + plotH / 2}" stroke="#f1f1f4" stroke-dasharray="3 3" stroke-width="1"/>
+            ${rects}
+          </svg>`;
+        return;
+      }
+
+      const W = 520, H = 185, padL = 28, padB = 28, padT = 14;
+      const plotH = H - padB - padT;
+      const totals = bars.map(b => b.delivered + b.duplicates + b.recovered + b.failed);
+      const maxT = Math.max(1, ...totals);
+      const slot = (W - padL - 16) / bars.length;
+      const barW = Math.min(34, slot * 0.56);
+
+      const cols = bars.map((b, i) => {
+        const x = padL + i * slot + (slot - barW) / 2;
+        let curY = padT + plotH;
+        const segs = [
+          { v: b.delivered, c: '#10b981' },
+          { v: b.duplicates, c: '#a1a1aa' },
+          { v: b.recovered, c: '#d97706' },
+          { v: b.failed, c: '#dc2626' },
+        ];
+        const parts = segs.filter(s => s.v > 0).map(s => {
+          const h = Math.max(4, (s.v / maxT) * plotH);
+          curY -= h;
+          return `<rect x="${x}" y="${curY}" width="${barW}" height="${h}" rx="2" fill="${s.c}"/>`;
+        }).join('');
+        return `${parts}<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="ui-monospace,monospace">${escapeHtml(b.label)}</text>`;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;">
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - 12}" y2="${padT + plotH}" stroke="#e4e4e7" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - 12}" y2="${padT + plotH / 2}" stroke="#f1f1f4" stroke-dasharray="3 3" stroke-width="1"/>
+          ${cols}
+        </svg>`;
+    }
+
+    function renderConnectionHealth(conns) {
+      const list = document.getElementById('ov-conn-list');
+      if (!conns.length) {
+        list.innerHTML = '<div class="sub-line" style="padding:18px;text-align:center;">No connections configured.</div>';
+        return;
+      }
+      list.innerHTML = conns.map(c => {
+        const cls = c.failed > 0 ? (c.success_rate_pct < 70 ? 'err' : 'warn') : '';
+        return `
+          <div class="conn-health-row">
+            <div class="conn-top">
+              <span class="conn-name"><span class="tag-dot" style="background:${c.enabled ? (c.failed > 0 ? '#d97706' : '#10b981') : '#a1a1aa'}"></span>${escapeHtml(c.name)}</span>
+              <span class="conn-rate">${c.success_rate_pct}%</span>
+            </div>
+            <div class="health-track"><div class="health-fill ${cls}" style="width:${c.success_rate_pct}%"></div></div>
+            <div class="conn-meta">
+              <span>${c.delivered} ${t('f_processed')} · ${c.duplicates} ${t('f_duplicate')}</span>
+              <span>${c.failed > 0 ? `${c.failed} ${t('f_dlq')}` : (c.retries > 0 ? `${c.retries} retries` : '0 errors')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Auth ---
+    async function checkAuthAndBoot() {
+      const st = await fetch('/api/auth/status').then(r => r.json());
+      demoMode = Boolean(st.demo_mode);
+      document.querySelectorAll('.demo-only').forEach(el => { el.style.display = demoMode ? '' : 'none'; });
+      document.getElementById('nav-tester').style.display = demoMode ? '' : 'none';
+      document.getElementById('btn-logout').style.display = (st.auth_required && st.authenticated) ? 'inline' : 'none';
+
+      if (st.auth_required && !st.authenticated) {
+        document.getElementById('login-modal').classList.add('open');
+        return;
+      }
+      document.getElementById('login-modal').classList.remove('open');
+      await refreshAll(demoMode);
+    }
+
+    async function submitLogin() {
+      const apiKey = document.getElementById('login-key').value.trim();
+      const resp = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key: apiKey }),
+      });
+      if (!resp.ok) { showToast('Invalid admin key'); return; }
+      document.getElementById('login-key').value = '';
+      await checkAuthAndBoot();
+    }
+
+    async function logoutAdmin() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      await checkAuthAndBoot();
+    }
+
     // --- Routes ---
     function renderRouteDropdowns() {
       const rf = document.getElementById('route-filter');
@@ -1513,7 +1668,6 @@
       rf.innerHTML = `<option value="all">${escapeHtml(t('all_routes'))}</option>` +
         routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.name)}</option>`).join('');
       rf.value = prevRf;
-
       pg.innerHTML = routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.name)}</option>`).join('');
       if (prevPg && routesCache.some(r => r.slug === prevPg)) pg.value = prevPg;
     }
@@ -1548,9 +1702,11 @@
       document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${r.slug}`;
       document.getElementById('rt-name').value = r.name;
       document.getElementById('rt-dest').value = r.destination_url;
-      document.getElementById('rt-auth').value = r.auth_header || '';
-      document.getElementById('rt-source').value = r.source_type || '';
-      document.getElementById('rt-secret').value = r.signing_secret || '';
+      document.getElementById('rt-auth').value = '';
+      document.getElementById('rt-auth-hint').textContent = r.has_auth_header ? `Saved: ${r.auth_header_masked}` : '';
+      document.getElementById('rt-source').value = r.source_type || 'generic';
+      document.getElementById('rt-secret').value = '';
+      document.getElementById('rt-secret-hint').textContent = r.has_signing_secret ? `Saved: ${r.signing_secret_masked}` : '';
       document.getElementById('rt-retries').value = r.max_retries;
       document.getElementById('rt-ttl').value = r.idempotency_ttl;
       document.getElementById('rt-llm').checked = r.enable_llm_extract;
@@ -1566,8 +1722,10 @@
       document.getElementById('rt-name').value = '';
       document.getElementById('rt-dest').value = 'https://';
       document.getElementById('rt-auth').value = '';
-      document.getElementById('rt-source').value = 'custom_webhook';
+      document.getElementById('rt-auth-hint').textContent = '';
+      document.getElementById('rt-source').value = 'generic';
       document.getElementById('rt-secret').value = '';
+      document.getElementById('rt-secret-hint').textContent = '';
       document.getElementById('rt-retries').value = 3;
       document.getElementById('rt-ttl').value = 3600;
       document.getElementById('rt-llm').checked = true;
@@ -1583,7 +1741,6 @@
         document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${autoSlug}`;
       }
     });
-
     document.getElementById('rt-slug').addEventListener('input', e => {
       const s = e.target.value.trim() || 'new-connection';
       document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${s}`;
@@ -1591,30 +1748,30 @@
 
     async function generateRouteSecret() {
       const res = await fetch('/api/routes/generate-secret', { method: 'POST' }).then(r => r.json());
-      document.getElementById('rt-secret').value = res.secret;
+      const inp = document.getElementById('rt-secret');
+      inp.type = 'text';
+      inp.value = res.secret;
     }
 
     async function saveRoute() {
       const name = document.getElementById('rt-name').value.trim();
       const rawSlug = document.getElementById('rt-slug').value.trim().toLowerCase() ||
         name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const authVal = document.getElementById('rt-auth').value.trim();
+      const secretVal = document.getElementById('rt-secret').value.trim();
       const body = {
         slug: rawSlug,
         name: name || rawSlug,
         destination_url: document.getElementById('rt-dest').value.trim(),
-        auth_header: document.getElementById('rt-auth').value.trim(),
-        source_type: document.getElementById('rt-source').value.trim() || 'generic',
-        signing_secret: document.getElementById('rt-secret').value.trim(),
+        auth_header: authVal || '__KEEP__',
+        source_type: document.getElementById('rt-source').value,
+        signing_secret: secretVal || '__KEEP__',
         max_retries: Number(document.getElementById('rt-retries').value || 3),
         idempotency_ttl: Number(document.getElementById('rt-ttl').value || 3600),
         enable_llm_extract: document.getElementById('rt-llm').checked,
         enabled: document.getElementById('rt-enabled').checked,
       };
-      const resp = await fetch('/api/routes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
+      const resp = await fetch('/api/routes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await resp.json();
       if (!resp.ok) { showToast(data.detail || 'Error saving connection'); return; }
       editingRouteSlug = data.route.slug;
@@ -1634,21 +1791,11 @@
       if (routesCache.length) editRoute(routesCache[0].slug);
     }
 
-    function copyIngestUrl(slug) {
-      navigator.clipboard?.writeText(`${window.location.origin}/ingest/${slug}`);
-      showToast(t('toast_copied'));
-    }
-
-    function copyCurrentRouteUrl() {
-      const url = document.getElementById('rt-url-preview').textContent;
-      navigator.clipboard?.writeText(url);
-      showToast(t('toast_copied'));
-    }
-
+    function copyIngestUrl(slug) { navigator.clipboard?.writeText(`${window.location.origin}/ingest/${slug}`); showToast(t('toast_copied')); }
+    function copyCurrentRouteUrl() { navigator.clipboard?.writeText(document.getElementById('rt-url-preview').textContent); showToast(t('toast_copied')); }
     function copyRouteCurl() {
       const slug = document.getElementById('rt-slug').value.trim() || 'hubspot-leads';
-      const cmd = `curl -X POST ${window.location.origin}/ingest/${slug} \\\n  -H "Content-Type: application/json" \\\n  -H "X-Idempotency-Key: evt_1001" \\\n  -d '{"email":"ops@acme.io","phone":"+14155550199","message":"Sync hit 429 error, budget $200"}'`;
-      navigator.clipboard?.writeText(cmd);
+      navigator.clipboard?.writeText(`curl -X POST ${window.location.origin}/ingest/${slug} -H "Content-Type: application/json" -H "X-Idempotency-Key: evt_1001" -d '{"email":"ops@acme.io","phone":"+14155550199","message":"Sync hit 429 error, budget $200"}'`);
       showToast(t('toast_copied'));
     }
 
@@ -1658,7 +1805,6 @@
       settingsCache = res.settings;
       renderSettings(settingsCache);
     }
-
     function renderSettings(s) {
       document.getElementById('set-alert-url').value = s.alert_webhook_url || '';
       document.getElementById('set-alert-badge').style.display = s.alert_webhook_url ? 'inline-flex' : 'none';
@@ -1667,11 +1813,8 @@
       document.getElementById('set-timeout').value = s.llm_timeout_seconds || '10';
       document.getElementById('set-api-key').value = '';
       document.getElementById('set-llm-badge').style.display = s.has_llm_api_key ? 'inline-flex' : 'none';
-      document.getElementById('set-key-hint').textContent = s.has_llm_api_key
-        ? I18N[currentLang].set_key_saved(s.llm_api_key_masked)
-        : t('set_key_none');
+      document.getElementById('set-key-hint').textContent = s.has_llm_api_key ? I18N[currentLang].set_key_saved(s.llm_api_key_masked) : t('set_key_none');
     }
-
     async function saveSettings() {
       const keyVal = document.getElementById('set-api-key').value.trim();
       const body = {
@@ -1681,41 +1824,24 @@
         llm_timeout_seconds: document.getElementById('set-timeout').value.trim(),
         llm_api_key: keyVal ? keyVal : '__KEEP__',
       };
-      const res = await fetch('/api/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      }).then(r => r.json());
-      settingsCache = res.settings;
+      const resp = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await resp.json();
+      if (!resp.ok) { showToast(data.detail || 'Error saving settings'); return; }
+      settingsCache = data.settings;
       renderSettings(settingsCache);
       showToast(t('toast_settings_saved'));
     }
+    async function testLlmSettings() { const r = await fetch('/api/settings/test-llm', { method: 'POST' }).then(x => x.json()); showToast(r.message); }
+    async function testAlertSettings() { await saveSettings(); const r = await fetch('/api/settings/test-alert', { method: 'POST' }).then(x => x.json()); showToast(r.message); }
 
-    async function testLlmSettings() {
-      const res = await fetch('/api/settings/test-llm', { method: 'POST' }).then(r => r.json());
-      showToast(res.message);
-    }
-
-    async function testAlertSettings() {
-      await saveSettings();
-      const res = await fetch('/api/settings/test-alert', { method: 'POST' }).then(r => r.json());
-      showToast(res.message);
-    }
-
-    // --- Friendly Tester ---
+    // --- Friendly Sandbox Tester ---
     function renderPresets() {
       const list = document.getElementById('preset-list');
       list.innerHTML = PRESETS.map(p => {
         const [title, desc] = I18N[currentLang].preset_text[p.id];
-        return `
-          <button class="preset-item ${p.id === selectedPresetId ? 'active' : ''}" onclick="loadPreset('${p.id}')">
-            <div class="preset-title">${escapeHtml(title)}</div>
-            <div class="preset-desc">${escapeHtml(desc)}</div>
-          </button>
-        `;
+        return `<button class="preset-item ${p.id === selectedPresetId ? 'active' : ''}" onclick="loadPreset('${p.id}')"><div class="preset-title">${escapeHtml(title)}</div><div class="preset-desc">${escapeHtml(desc)}</div></button>`;
       }).join('');
     }
-
     function loadPreset(id) {
       selectedPresetId = id;
       const p = PRESETS.find(x => x.id === id);
@@ -1725,21 +1851,20 @@
       document.getElementById('pg-phone').value = p.phone;
       document.getElementById('pg-message').value = p.message;
     }
-
     async function sendFriendlyTest() {
       const preset = PRESETS.find(x => x.id === selectedPresetId) || PRESETS[0];
-      const slug = document.getElementById('pg-route').value || 'hubspot-leads';
-      const body = {
-        email: document.getElementById('pg-email').value.trim(),
-        phone: document.getElementById('pg-phone').value.trim(),
-        message: document.getElementById('pg-message').value.trim(),
-        mock_llm_raw: preset.mock_llm_raw,
-        simulate_upstream: preset.simulate_upstream,
-      };
-      const res = await fetch(`/ingest/${encodeURIComponent(slug)}`, {
+      const res = await fetch('/api/demo/simulate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': preset.key() },
-        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          route_slug: document.getElementById('pg-route').value || 'hubspot-leads',
+          email: document.getElementById('pg-email').value.trim(),
+          phone: document.getElementById('pg-phone').value.trim(),
+          message: document.getElementById('pg-message').value.trim(),
+          idempotency_key: preset.key(),
+          mock_llm_raw: preset.mock_llm_raw,
+          simulate_upstream: preset.simulate_upstream,
+        }),
       }).then(r => r.json());
       document.getElementById('pg-result-wrap').style.display = 'block';
       document.getElementById('pg-result-summary').innerHTML = `<span class="tag ${res.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(res.status))}</span>`;
@@ -1749,41 +1874,26 @@
       if (res.trace_id) selectedTraceId = res.trace_id;
     }
 
-    // --- Metrics, Logs & DLQ ---
-    function renderMetrics(metrics) {
-      document.getElementById('cnt-logs').textContent = metrics.total_events;
-      document.getElementById('cnt-dlq').textContent = metrics.dlq_pending;
-      document.getElementById('m-total').textContent = metrics.total_events;
-      document.getElementById('m-processed').textContent = I18N[currentLang].m_ok_unit(metrics.processed);
-      document.getElementById('m-dupes').textContent = metrics.duplicates_blocked;
-      document.getElementById('m-keys').textContent = I18N[currentLang].m_ttl_unit(metrics.active_idempotency_keys);
-      document.getElementById('m-recoveries').textContent = metrics.fallbacks_triggered + metrics.total_retries;
-      document.getElementById('m-rec-detail').textContent = I18N[currentLang].m_rec_unit(metrics.fallbacks_triggered, metrics.total_retries);
-      const dlqEl = document.getElementById('m-dlq-val');
-      dlqEl.textContent = metrics.dlq_pending;
-      dlqEl.style.color = metrics.dlq_pending > 0 ? 'var(--err-fg)' : 'var(--ok-fg)';
-      document.getElementById('m-dlq-note').textContent = I18N[currentLang].m_dlq_waiting(metrics.dlq_pending);
-    }
-
+    // --- Core Refresh ---
     async function refreshAll(autoSeedIfEmpty = false) {
-      const [metrics, tracesRes, dlqRes, routesRes] = await Promise.all([
-        fetch('/api/metrics').then(r => r.json()),
+      const [analytics, tracesRes, dlqRes, routesRes] = await Promise.all([
+        fetch('/api/analytics').then(r => r.json()),
         fetch(`/api/traces?status=${encodeURIComponent(currentFilter)}&route_slug=${encodeURIComponent(currentRouteFilter)}`).then(r => r.json()),
         fetch('/api/dlq').then(r => r.json()),
         fetch('/api/routes').then(r => r.json()),
       ]);
 
-      if (autoSeedIfEmpty && metrics.total_events === 0) {
+      if (autoSeedIfEmpty && demoMode && analytics.metrics.total_events === 0) {
         await fetch('/api/demo/seed', { method: 'POST' });
         return refreshAll(false);
       }
 
-      metricsCache = metrics;
+      analyticsCache = analytics;
       tracesCache = tracesRes.traces || [];
       dlqCache = dlqRes.items || [];
       routesCache = routesRes.routes || [];
 
-      renderMetrics(metrics);
+      renderOverview(analytics);
       renderRouteDropdowns();
       renderRoutesTable();
       if (!editingRouteSlug && routesCache.length) editRoute(routesCache[0].slug);
@@ -1799,23 +1909,11 @@
       }
     }
 
-    function humanizeReason(reason) {
-      const r = String(reason || '');
-      const zh = currentLang === 'zh';
-      if (r.includes('503') || r.includes('Upstream failed')) {
-        return zh ? '目标系统暂时无响应（已自动暂存）' : 'Destination was temporarily down (saved safely)';
-      }
-      if (r.includes('max_steps')) {
-        return zh ? '检测到流程死循环并自动叫停' : 'Stopped an abnormal automation loop';
-      }
-      return r;
-    }
-
     function extractBrief(item) {
       const ext = item?.result?.data?.extraction;
       if (!ext) {
-        const m = item?.payload?.message || '';
-        return m.length > 40 ? `${m.slice(0, 40)}…` : (m || '—');
+        const m = item?.result?.data?.message || item?.payload?.message || item?.source || '';
+        return m.length > 42 ? `${m.slice(0, 42)}…` : (m || '—');
       }
       const parts = [intentLabel(ext.intent)];
       if (ext.urgency === 'high') parts.push(urgencyLabel('high'));
@@ -1823,29 +1921,34 @@
       return parts.join(' · ');
     }
 
-    function renderTraces() {
-      const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
-      const filtered = q
-        ? tracesCache.filter(x => `${routeDisplayName(x.route_slug)} ${x.email} ${x.payload?.message || ''} ${x.status}`.toLowerCase().includes(q))
-        : tracesCache;
-      const tbody = document.getElementById('traces-tbody');
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('no_events'))}</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = filtered.map(x => `
-        <tr class="${x.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${x.trace_id}')">
+    function rowHtml(x, selectable) {
+      return `
+        <tr class="${selectable && x.trace_id === selectedTraceId ? 'selected' : ''}" onclick="${selectable ? `selectTrace('${x.trace_id}')` : `selectTrace('${x.trace_id}');switchView('logs')`}">
+          <td><div style="font-weight:550;">${escapeHtml(routeDisplayName(x.route_slug))}</div></td>
           <td>
-            <div style="font-weight:550;">${escapeHtml(routeDisplayName(x.route_slug))}</div>
-          </td>
-          <td>
-            <div style="font-weight:500;">${escapeHtml(x.email || '—')}</div>
+            <div style="font-weight:500;">${escapeHtml(x.email || x.source || '—')}</div>
             <div class="sub-line">${escapeHtml(extractBrief(x))}</div>
           </td>
           <td><span class="tag ${x.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(x.status))}</span></td>
           <td style="text-align:right;font-size:11.5px;color:#71717a;white-space:nowrap;">${escapeHtml(formatRelativeTime(x.received_at))}</td>
         </tr>
-      `).join('');
+      `;
+    }
+
+    function renderTraces() {
+      const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+      const filtered = q
+        ? tracesCache.filter(x => `${routeDisplayName(x.route_slug)} ${x.email} ${x.source} ${JSON.stringify(x.payload || '')} ${x.status}`.toLowerCase().includes(q))
+        : tracesCache;
+      const tbody = document.getElementById('traces-tbody');
+      tbody.innerHTML = filtered.length
+        ? filtered.map(x => rowHtml(x, true)).join('')
+        : `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('no_events'))}</td></tr>`;
+
+      const recentTbody = document.getElementById('ov-recent-tbody');
+      recentTbody.innerHTML = tracesCache.length
+        ? tracesCache.slice(0, 4).map(x => rowHtml(x, false)).join('')
+        : `<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">${escapeHtml(t('no_recorded'))}</td></tr>`;
     }
 
     function renderDlq(items) {
@@ -1857,7 +1960,7 @@
       tbody.innerHTML = items.map(item => `
         <tr>
           <td>
-            <div style="font-weight:550;">${escapeHtml(item.payload?.email || '—')}</div>
+            <div style="font-weight:550;">${escapeHtml(item.payload?.email || item.source || '—')}</div>
             <div class="sub-line">${escapeHtml((item.payload?.message || '').slice(0, 48))}</div>
           </td>
           <td>${escapeHtml(routeDisplayName(item.route_slug))}</td>
@@ -1883,28 +1986,24 @@
       document.getElementById('ed-message').value = item.payload?.message || '';
       document.getElementById('edit-modal').classList.add('open');
     }
-
-    function closeEditModal() {
-      editingDlqId = null;
-      document.getElementById('edit-modal').classList.remove('open');
-    }
-
+    function closeEditModal() { editingDlqId = null; document.getElementById('edit-modal').classList.remove('open'); }
     async function submitEditReplay() {
       if (!editingDlqId) return;
       const item = dlqCache.find(x => x.dlq_id === editingDlqId);
       const updated = {
-        ...(item?.payload || {}),
+        ...(typeof item?.payload === 'object' && item.payload !== null ? item.payload : {}),
         email: document.getElementById('ed-email').value.trim(),
         phone: document.getElementById('ed-phone').value.trim(),
         message: document.getElementById('ed-message').value.trim(),
       };
-      const res = await fetch(`/api/dlq/${encodeURIComponent(editingDlqId)}/replay`, {
+      const resp = await fetch(`/api/dlq/${encodeURIComponent(editingDlqId)}/replay`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ payload: updated }),
-      }).then(r => r.json());
+      });
+      const res = await resp.json();
       closeEditModal();
-      showToast(I18N[currentLang].toast_replayed(statusLabel(res.result.status)));
+      showToast(resp.ok ? I18N[currentLang].toast_replayed(statusLabel(res.result.status)) : (res.detail || 'Replay failed'));
       await refreshAll(false);
     }
 
@@ -1916,14 +2015,13 @@
       document.getElementById('insp-time').textContent = formatRelativeTime(item.received_at);
 
       const ext = item?.result?.data?.extraction;
-      const msg = item?.payload?.message || '';
+      const msg = item?.result?.data?.message || item?.payload?.message || '';
       const pills = [];
       if (ext) {
         pills.push(`<span class="pill">${escapeHtml(intentLabel(ext.intent))}</span>`);
         if (ext.urgency === 'high') pills.push(`<span class="pill high">${escapeHtml(urgencyLabel('high'))}</span>`);
         if (ext.estimated_budget_usd) pills.push(`<span class="pill money">$${ext.estimated_budget_usd}</span>`);
       }
-
       const iconMap = { ok: '✓', warn: '!', skipped: '–', error: '✕' };
       const stepsHtml = item.steps.map(s => `
         <div class="step-item">
@@ -1939,7 +2037,7 @@
         <div class="summary-box">
           <div class="summary-top">
             <div>
-              <div class="summary-email">${escapeHtml(item.email || '—')}</div>
+              <div class="summary-email">${escapeHtml(item.email || item.source || '—')}</div>
               <div class="summary-phone">${escapeHtml(item.phone_e164 || routeDisplayName(item.route_slug))}</div>
             </div>
             <span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span>
@@ -1962,36 +2060,22 @@
       document.querySelectorAll('#filter-tabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
       refreshAll(false);
     }
-
-    function setRouteFilter(slug) {
-      currentRouteFilter = slug;
-      refreshAll(false);
-    }
-
+    function setRouteFilter(slug) { currentRouteFilter = slug; refreshAll(false); }
     async function replayDlq(dlqId) {
-      const res = await fetch(`/api/dlq/${encodeURIComponent(dlqId)}/replay`, { method: 'POST' }).then(r => r.json());
-      showToast(I18N[currentLang].toast_replayed(statusLabel(res.result.status)));
+      const resp = await fetch(`/api/dlq/${encodeURIComponent(dlqId)}/replay`, { method: 'POST' });
+      const res = await resp.json();
+      showToast(resp.ok ? I18N[currentLang].toast_replayed(statusLabel(res.result.status)) : (res.detail || 'Replay failed'));
       await refreshAll(false);
     }
-
     async function replayAllDlq() {
       const res = await fetch('/api/dlq/replay-all', { method: 'POST' }).then(r => r.json());
       showToast(I18N[currentLang].toast_replay_all(res.replayed, res.total_pending));
       await refreshAll(false);
     }
-
-    async function deleteDlq(dlqId) {
-      await fetch(`/api/dlq/${encodeURIComponent(dlqId)}`, { method: 'DELETE' });
-      await refreshAll(false);
-    }
-
-    async function seedScenarios() {
-      await fetch('/api/demo/seed', { method: 'POST' });
-      showToast(t('toast_seeded'));
-      await refreshAll(false);
-    }
-
+    async function deleteDlq(dlqId) { await fetch(`/api/dlq/${encodeURIComponent(dlqId)}`, { method: 'DELETE' }); await refreshAll(false); }
+    async function seedScenarios() { await fetch('/api/demo/seed', { method: 'POST' }); showToast(t('toast_seeded')); await refreshAll(false); }
     async function resetStore() {
+      if (!confirm(t('confirm_clear'))) return;
       await fetch('/api/demo/reset', { method: 'POST' });
       selectedTraceId = null;
       showToast(t('toast_cleared'));
@@ -2000,7 +2084,7 @@
 
     loadPreset('happy');
     setLang(currentLang);
-    refreshAll(true);
+    checkAuthAndBoot();
   </script>
 </body>
 </html>

@@ -16,8 +16,16 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def mask_secret(val: str) -> str:
+    if not val:
+        return ""
+    if len(val) <= 8:
+        return "••••••"
+    return f"{val[:4]}…{val[-4:]}"
+
+
 class SQLiteReliabilityStore:
-    """Thread-safe SQLite store (WAL mode) for routes, settings, idempotency, traces, and DLQ."""
+    """Thread-safe SQLite store (WAL mode) with indexed queries, atomic idempotency, and SQL analytics."""
 
     def __init__(self, db_path: str | Path = ":memory:", ttl_seconds: int = 3600) -> None:
         self.db_path = str(db_path)
@@ -92,17 +100,24 @@ class SQLiteReliabilityStore:
                     source TEXT NOT NULL,
                     reason TEXT NOT NULL,
                     payload_json TEXT NOT NULL,
+                    dedupe_key TEXT NOT NULL DEFAULT '',
                     attempts INTEGER NOT NULL DEFAULT 1,
                     status TEXT NOT NULL DEFAULT 'pending',
                     created_at TEXT NOT NULL,
                     replayed_at TEXT
                 );
+
+                CREATE INDEX IF NOT EXISTS idx_idemp_expires ON idempotency_keys(expires_at);
+                CREATE INDEX IF NOT EXISTS idx_traces_received ON event_traces(received_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_traces_status ON event_traces(status);
+                CREATE INDEX IF NOT EXISTS idx_traces_route ON event_traces(route_slug);
+                CREATE INDEX IF NOT EXISTS idx_dlq_status_created ON dead_letter_queue(status, created_at DESC);
                 """
             )
-            # Safe migrations for pre-existing DBs
             for table, col, ddl in [
                 ("event_traces", "route_slug", "ALTER TABLE event_traces ADD COLUMN route_slug TEXT NOT NULL DEFAULT 'hubspot-leads'"),
                 ("dead_letter_queue", "route_slug", "ALTER TABLE dead_letter_queue ADD COLUMN route_slug TEXT NOT NULL DEFAULT 'hubspot-leads'"),
+                ("dead_letter_queue", "dedupe_key", "ALTER TABLE dead_letter_queue ADD COLUMN dedupe_key TEXT NOT NULL DEFAULT ''"),
             ]:
                 cols = {r["name"] for r in self._conn.execute(f"PRAGMA table_info({table})").fetchall()}
                 if col not in cols:
@@ -135,12 +150,12 @@ class SQLiteReliabilityStore:
                     "stripe-billing",
                     "Stripe Billing Alerts",
                     "stripe_webhook",
-                    "internal://sink/rate_limit_429",
+                    default_target,
                     "",
                     "",
                     3600,
                     4,
-                    1,
+                    0,
                     1,
                     now,
                     now,
@@ -149,7 +164,7 @@ class SQLiteReliabilityStore:
                     "n8n-crm-bridge",
                     "n8n CRM Bridge",
                     "n8n_workflow",
-                    "internal://sink/ok",
+                    default_target,
                     "",
                     "",
                     1800,
@@ -183,21 +198,54 @@ class SQLiteReliabilityStore:
             self._conn.commit()
 
     # --- Routes CRUD ---
-    def list_routes(self) -> list[dict[str, Any]]:
+    def list_routes(self, *, mask_secrets: bool = False) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute("SELECT * FROM routes ORDER BY created_at ASC").fetchall()
-        return [self._row_to_route(r) for r in rows]
+        routes = [self._row_to_route(r) for r in rows]
+        return [self.public_route(rt) for rt in routes] if mask_secrets else routes
 
     def get_route(self, slug: str) -> dict[str, Any] | None:
         with self._lock:
             row = self._conn.execute("SELECT * FROM routes WHERE slug = ?", (slug,)).fetchone()
         return self._row_to_route(row) if row else None
 
+    @staticmethod
+    def public_route(route: dict[str, Any]) -> dict[str, Any]:
+        """Return a safe representation of a route without exposing plaintext secrets."""
+        return {
+            "slug": route["slug"],
+            "name": route["name"],
+            "source_type": route["source_type"],
+            "destination_url": route["destination_url"],
+            "has_auth_header": bool(route["auth_header"]),
+            "auth_header_masked": mask_secret(route["auth_header"]),
+            "has_signing_secret": bool(route["signing_secret"]),
+            "signing_secret_masked": mask_secret(route["signing_secret"]),
+            "idempotency_ttl": route["idempotency_ttl"],
+            "max_retries": route["max_retries"],
+            "enable_llm_extract": route["enable_llm_extract"],
+            "enabled": route["enabled"],
+            "created_at": route["created_at"],
+            "updated_at": route["updated_at"],
+        }
+
     def upsert_route(self, data: dict[str, Any]) -> dict[str, Any]:
         now = _utc_now_iso()
         slug = data["slug"].strip().lower()
         existing = self.get_route(slug)
         created_at = existing["created_at"] if existing else now
+
+        auth_val = data.get("auth_header", "")
+        if auth_val == "__KEEP__" and existing:
+            auth_val = existing["auth_header"]
+        secret_val = data.get("signing_secret", "")
+        if secret_val == "__KEEP__" and existing:
+            secret_val = existing["signing_secret"]
+
+        settings = self.get_settings()
+        default_ttl = int(settings.get("default_ttl_seconds", "3600") or 3600)
+        default_retries = int(settings.get("default_max_retries", "3") or 3)
+
         with self._lock:
             self._conn.execute(
                 """
@@ -211,10 +259,10 @@ class SQLiteReliabilityStore:
                     data["name"].strip(),
                     data.get("source_type", "generic").strip() or "generic",
                     data["destination_url"].strip(),
-                    data.get("auth_header", "").strip(),
-                    data.get("signing_secret", "").strip(),
-                    int(data.get("idempotency_ttl", 3600)),
-                    int(data.get("max_retries", 3)),
+                    (auth_val or "").strip(),
+                    (secret_val or "").strip(),
+                    int(data.get("idempotency_ttl") or default_ttl),
+                    int(data.get("max_retries") or default_retries),
                     1 if data.get("enable_llm_extract", True) else 0,
                     1 if data.get("enabled", True) else 0,
                     created_at,
@@ -281,16 +329,67 @@ class SQLiteReliabilityStore:
             self._conn.commit()
         return self.get_settings()
 
-    # --- Idempotency ---
-    def get_idempotency(self, dedupe_key: str) -> dict[str, Any] | None:
+    # --- Atomic Idempotency (Eliminates TOCTOU race condition) ---
+    def reserve_idempotency(
+        self,
+        dedupe_key: str,
+        fingerprint: str,
+        ttl_seconds: int | None = None,
+    ) -> tuple[bool, dict[str, Any] | None]:
+        """Atomically claim dedupe_key using INSERT OR IGNORE. Returns (acquired, existing_result)."""
         now = time.time()
+        ttl = ttl_seconds if ttl_seconds is not None else self.ttl_seconds
         with self._lock:
-            self._conn.execute("DELETE FROM idempotency_keys WHERE expires_at <= ?", (now,))
+            # Evict only if this specific key is expired (indexed lookup, O(log n))
+            self._conn.execute(
+                "DELETE FROM idempotency_keys WHERE dedupe_key = ? AND expires_at <= ?",
+                (dedupe_key, now),
+            )
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO idempotency_keys
+                (dedupe_key, fingerprint, response_json, expires_at, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    dedupe_key,
+                    fingerprint,
+                    json.dumps({"status": "in_flight"}),
+                    now + ttl,
+                    _utc_now_iso(),
+                ),
+            )
+            if cur.rowcount == 1:
+                self._conn.commit()
+                return True, None
             row = self._conn.execute(
                 "SELECT response_json FROM idempotency_keys WHERE dedupe_key = ?",
                 (dedupe_key,),
             ).fetchone()
             self._conn.commit()
+            return False, (json.loads(row["response_json"]) if row else {"status": "in_flight"})
+
+    def finalize_idempotency(self, dedupe_key: str, result: dict[str, Any]) -> None:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE idempotency_keys SET response_json = ? WHERE dedupe_key = ?",
+                (json.dumps(result), dedupe_key),
+            )
+            self._conn.commit()
+
+    def release_idempotency(self, dedupe_key: str) -> None:
+        with self._lock:
+            self._conn.execute("DELETE FROM idempotency_keys WHERE dedupe_key = ?", (dedupe_key,))
+            self._conn.commit()
+
+    # Backwards-compatible helpers
+    def get_idempotency(self, dedupe_key: str) -> dict[str, Any] | None:
+        now = time.time()
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT response_json FROM idempotency_keys WHERE dedupe_key = ? AND expires_at > ?",
+                (dedupe_key, now),
+            ).fetchone()
             return json.loads(row["response_json"]) if row else None
 
     def set_idempotency(
@@ -309,13 +408,7 @@ class SQLiteReliabilityStore:
                 (dedupe_key, fingerprint, response_json, expires_at, created_at)
                 VALUES (?, ?, ?, ?, ?)
                 """,
-                (
-                    dedupe_key,
-                    fingerprint,
-                    json.dumps(result),
-                    now + ttl,
-                    _utc_now_iso(),
-                ),
+                (dedupe_key, fingerprint, json.dumps(result), now + ttl, _utc_now_iso()),
             )
             self._conn.commit()
 
@@ -334,24 +427,25 @@ class SQLiteReliabilityStore:
         used_fallback: bool,
         signature_status: str,
         steps: list[dict[str, Any]],
-        payload: dict[str, Any],
+        payload: Any,
         result: dict[str, Any],
         error_message: str | None = None,
         received_at: str | None = None,
+        trace_id: str | None = None,
     ) -> str:
-        trace_id = f"trc_{uuid.uuid4().hex[:12]}"
+        tid = trace_id or f"trc_{uuid.uuid4().hex[:12]}"
         ts = received_at or _utc_now_iso()
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO event_traces (
+                INSERT OR REPLACE INTO event_traces (
                     trace_id, received_at, route_slug, source, dedupe_key, email, phone_e164,
                     status, latency_ms, retry_attempts, used_fallback, signature_status,
                     error_message, steps_json, payload_json, result_json
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    trace_id,
+                    tid,
                     ts,
                     route_slug,
                     source,
@@ -370,7 +464,7 @@ class SQLiteReliabilityStore:
                 ),
             )
             self._conn.commit()
-        return trace_id
+        return tid
 
     def list_traces(
         self,
@@ -432,23 +526,24 @@ class SQLiteReliabilityStore:
         route_slug: str,
         source: str,
         reason: str,
-        payload: dict[str, Any],
+        payload: Any,
         attempts: int,
+        dedupe_key: str = "",
     ) -> str:
         dlq_id = f"dlq_{uuid.uuid4().hex[:10]}"
         with self._lock:
             self._conn.execute(
                 """
                 INSERT INTO dead_letter_queue (
-                    dlq_id, trace_id, route_slug, source, reason, payload_json, attempts, status, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+                    dlq_id, trace_id, route_slug, source, reason, payload_json, dedupe_key, attempts, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
                 """,
-                (dlq_id, trace_id, route_slug, source, reason, json.dumps(payload), attempts, _utc_now_iso()),
+                (dlq_id, trace_id, route_slug, source, reason, json.dumps(payload), dedupe_key, attempts, _utc_now_iso()),
             )
             self._conn.commit()
         return dlq_id
 
-    def list_dlq(self, limit: int = 50, status: str | None = None) -> list[dict[str, Any]]:
+    def list_dlq(self, limit: int = 200, status: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
             if status and status != "all":
                 rows = self._conn.execute(
@@ -493,49 +588,143 @@ class SQLiteReliabilityStore:
             "source": row["source"],
             "reason": row["reason"],
             "payload": json.loads(row["payload_json"]),
+            "dedupe_key": row["dedupe_key"],
             "attempts": row["attempts"],
             "status": row["status"],
             "created_at": row["created_at"],
             "replayed_at": row["replayed_at"],
         }
 
-    # --- Metrics ---
+    # --- SQL-Aggregated Metrics & Executive Analytics (No full-table Python scan) ---
     def get_metrics(self) -> dict[str, Any]:
         with self._lock:
-            rows = self._conn.execute(
-                "SELECT status, latency_ms, retry_attempts, used_fallback FROM event_traces"
-            ).fetchall()
-            dlq_pending = self._conn.execute(
-                "SELECT COUNT(*) AS c FROM dead_letter_queue WHERE status = 'pending'"
-            ).fetchone()["c"]
-            active_keys = self._conn.execute(
-                "SELECT COUNT(*) AS c FROM idempotency_keys WHERE expires_at > ?",
-                (time.time(),),
-            ).fetchone()["c"]
-            active_routes = self._conn.execute(
-                "SELECT COUNT(*) AS c FROM routes WHERE enabled = 1"
-            ).fetchone()["c"]
+            agg = self._conn.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN 1 ELSE 0 END) AS processed,
+                    SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
+                    SUM(CASE WHEN used_fallback = 1 THEN 1 ELSE 0 END) AS fallbacks,
+                    SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed,
+                    COALESCE(SUM(retry_attempts), 0) AS retries,
+                    COALESCE(AVG(latency_ms), 0) AS avg_lat
+                FROM event_traces
+                """
+            ).fetchone()
+            total = int(agg["total"] or 0)
+            p95 = 0.0
+            if total > 0:
+                offset = max(0, int(total * 0.95) - 1)
+                p95_row = self._conn.execute(
+                    "SELECT latency_ms FROM event_traces ORDER BY latency_ms ASC LIMIT 1 OFFSET ?",
+                    (offset,),
+                ).fetchone()
+                p95 = float(p95_row["latency_ms"]) if p95_row else 0.0
 
-        total = len(rows)
-        processed = sum(1 for r in rows if r["status"] in ("processed", "fallback_used"))
-        duplicates = sum(1 for r in rows if r["status"] == "duplicate_ignored")
-        fallbacks = sum(1 for r in rows if r["used_fallback"])
-        circuit_trips = sum(1 for r in rows if r["status"] == "circuit_tripped")
-        total_retries = sum(r["retry_attempts"] for r in rows)
-        latencies = sorted(float(r["latency_ms"]) for r in rows)
-        p95 = latencies[int(len(latencies) * 0.95)] if latencies else 0.0
-        avg = (sum(latencies) / total) if total else 0.0
+            dlq_pending = int(
+                self._conn.execute("SELECT COUNT(*) AS c FROM dead_letter_queue WHERE status = 'pending'").fetchone()["c"]
+            )
+            active_keys = int(
+                self._conn.execute(
+                    "SELECT COUNT(*) AS c FROM idempotency_keys WHERE expires_at > ?",
+                    (time.time(),),
+                ).fetchone()["c"]
+            )
+            active_routes = int(
+                self._conn.execute("SELECT COUNT(*) AS c FROM routes WHERE enabled = 1").fetchone()["c"]
+            )
+
+        processed = int(agg["processed"] or 0)
+        duplicates = int(agg["duplicates"] or 0)
+        failed = int(agg["failed"] or 0)
+        deliverable = processed + failed
+        success_rate = round((processed / deliverable) * 100, 1) if deliverable > 0 else 100.0
 
         return {
             "total_events": total,
             "processed": processed,
             "duplicates_blocked": duplicates,
-            "fallbacks_triggered": fallbacks,
-            "circuit_trips": circuit_trips,
+            "fallbacks_triggered": int(agg["fallbacks"] or 0),
+            "failed_events": failed,
             "dlq_pending": dlq_pending,
             "active_idempotency_keys": active_keys,
             "active_routes": active_routes,
-            "total_retries": total_retries,
-            "avg_latency_ms": round(avg, 1),
+            "total_retries": int(agg["retries"] or 0),
+            "success_rate_pct": success_rate,
+            "avg_latency_ms": round(float(agg["avg_lat"] or 0.0), 1),
             "p95_latency_ms": round(p95, 1),
+        }
+
+    def get_analytics(self) -> dict[str, Any]:
+        """Return per-connection health breakdown and recent timeline buckets for the Executive Dashboard."""
+        with self._lock:
+            routes = self._conn.execute("SELECT slug, name, enabled, source_type FROM routes ORDER BY created_at ASC").fetchall()
+            per_route_rows = self._conn.execute(
+                """
+                SELECT
+                    route_slug,
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status IN ('processed', 'fallback_used') THEN 1 ELSE 0 END) AS delivered,
+                    SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
+                    SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed,
+                    COALESCE(SUM(retry_attempts), 0) AS retries
+                FROM event_traces
+                GROUP BY route_slug
+                """
+            ).fetchall()
+            recent_rows = self._conn.execute(
+                """
+                SELECT substr(received_at, 12, 5) AS bucket,
+                       SUM(CASE WHEN status = 'processed' THEN 1 ELSE 0 END) AS delivered,
+                       SUM(CASE WHEN status = 'duplicate_ignored' THEN 1 ELSE 0 END) AS duplicates,
+                       SUM(CASE WHEN status = 'fallback_used' THEN 1 ELSE 0 END) AS recovered,
+                       SUM(CASE WHEN status = 'dlq' THEN 1 ELSE 0 END) AS failed
+                FROM event_traces
+                GROUP BY bucket
+                ORDER BY bucket DESC
+                LIMIT 10
+                """
+            ).fetchall()
+
+        stats_map = {r["route_slug"]: r for r in per_route_rows}
+        connections = []
+        for rt in routes:
+            st = stats_map.get(rt["slug"])
+            total = int(st["total"]) if st else 0
+            delivered = int(st["delivered"]) if st else 0
+            duplicates = int(st["duplicates"]) if st else 0
+            failed = int(st["failed"]) if st else 0
+            retries = int(st["retries"]) if st else 0
+            denom = delivered + failed
+            rate = round((delivered / denom) * 100, 1) if denom > 0 else 100.0
+            connections.append(
+                {
+                    "slug": rt["slug"],
+                    "name": rt["name"],
+                    "source_type": rt["source_type"],
+                    "enabled": bool(rt["enabled"]),
+                    "total": total,
+                    "delivered": delivered,
+                    "duplicates": duplicates,
+                    "failed": failed,
+                    "retries": retries,
+                    "success_rate_pct": rate,
+                }
+            )
+
+        timeline = [
+            {
+                "label": r["bucket"],
+                "delivered": int(r["delivered"] or 0),
+                "duplicates": int(r["duplicates"] or 0),
+                "recovered": int(r["recovered"] or 0),
+                "failed": int(r["failed"] or 0),
+            }
+            for r in reversed(recent_rows)
+        ]
+
+        return {
+            "metrics": self.get_metrics(),
+            "connections": connections,
+            "timeline": timeline,
         }
