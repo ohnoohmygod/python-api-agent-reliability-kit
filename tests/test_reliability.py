@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from reliability_kit import app as app_module
+from reliability_kit.alerts import build_alert_payload, send_failure_alert
 from reliability_kit.app import app, store
 from reliability_kit.forwarder import forward_to_destination
 from reliability_kit.idempotency import normalize_email, normalize_phone_e164
@@ -307,3 +308,68 @@ def test_dlq_single_and_bulk_replay_plus_export_and_settings():
     html = client.get("/")
     assert html.status_code == 200
     assert "Sync Guard" in html.text
+
+
+@pytest.mark.asyncio
+async def test_failure_alert_formatting_and_delivery():
+    feishu = build_alert_payload(
+        "https://open.feishu.cn/open-apis/bot/v2/hook/abc",
+        title="Delivery Saved for Retry",
+        route_slug="hubspot-leads",
+        customer_email="elena@harbor.org",
+        reason="HTTP 503",
+        dlq_id="dlq_123",
+    )
+    assert feishu["msg_type"] == "text"
+    assert "elena@harbor.org" in feishu["content"]["text"]
+
+    sent_payloads: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent_payloads.append(json.loads(request.content.decode("utf-8")))
+        return httpx.Response(200, json={"ok": True})
+
+    ok, msg = await send_failure_alert(
+        "https://hooks.slack.com/services/T000/B000/XXXX",
+        title="Delivery Saved for Retry",
+        route_slug="hubspot-leads",
+        customer_email="elena@harbor.org",
+        reason="HTTP 503",
+        dlq_id="dlq_123",
+        transport=httpx.MockTransport(handler),
+    )
+    assert ok is True
+    assert "200" in msg
+    assert len(sent_payloads) == 1
+    assert sent_payloads[0]["customer_email"] == "elena@harbor.org"
+
+
+def test_dlq_edit_before_replay_updates_customer_info():
+    client = TestClient(app)
+    res = client.post(
+        "/ingest/hubspot-leads",
+        json={
+            "email": "typo@harbor.or",
+            "phone": "(617) 555-0177",
+            "message": "Original message $150",
+            "simulate_upstream": "outage_503",
+        },
+        headers={"X-Idempotency-Key": "evt_typo_1"},
+    )
+    dlq_id = res.json()["dlq_id"]
+
+    replay = client.post(
+        f"/api/dlq/{dlq_id}/replay",
+        json={
+            "payload": {
+                "email": "fixed@harbor.org",
+                "phone": "(617) 555-0177",
+                "message": "Fixed message $250",
+            }
+        },
+    )
+    assert replay.status_code == 200
+    body = replay.json()
+    assert body["replayed"] is True
+    assert body["result"]["data"]["email"] == "fixed@harbor.org"
+    assert body["result"]["data"]["extraction"]["estimated_budget_usd"] == 250

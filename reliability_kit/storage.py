@@ -254,10 +254,11 @@ class SQLiteReliabilityStore:
     # --- Settings ---
     def get_settings(self) -> dict[str, str]:
         defaults = {
-            "llm_base_url": os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1"),
-            "llm_model": os.environ.get("LLM_MODEL", "gpt-4o-mini"),
+            "llm_base_url": os.environ.get("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai"),
+            "llm_model": os.environ.get("LLM_MODEL", "models/gemini-flash-lite-latest"),
             "llm_api_key": os.environ.get("LLM_API_KEY", ""),
             "llm_timeout_seconds": os.environ.get("LLM_TIMEOUT_SECONDS", "10"),
+            "alert_webhook_url": os.environ.get("ALERT_WEBHOOK_URL", ""),
             "default_max_retries": os.environ.get("DEFAULT_MAX_RETRIES", "3"),
             "default_ttl_seconds": os.environ.get("DEFAULT_TTL_SECONDS", "3600"),
         }

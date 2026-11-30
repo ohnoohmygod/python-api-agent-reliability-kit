@@ -12,8 +12,9 @@ A self-hosted **Webhook & AI Automation Reliability Gateway** built with **Pytho
 - **Persistent Deduplication (SQLite WAL)** — Eliminates duplicate CRM/database rows during webhook retry storms using `X-Idempotency-Key` or normalized email + E.164 phone fingerprinting.
 - **429 / 5xx Exponential Backoff** — Real `httpx.AsyncClient` forwarder respecting upstream `Retry-After` headers with bounded retries and jitter.
 - **Live LLM Extraction + Deterministic Fallback** — Connects to any OpenAI-compatible API (**Google AI Studio / Gemini, DeepSeek, OpenAI, OpenRouter, or local Ollama**), strips markdown fences, validates strict Pydantic schemas, and falls back deterministically if the model errors or outputs invalid JSON.
-- **Dead-Letter Queue (DLQ) & Bulk Replay** — Automatically captures exhausted `5xx` outages and runaway agent circuit-breaker trips into SQLite DLQ with single or one-click bulk replay.
-- **Built-in Developer Console (EN / 中文)** — Clean light-mode UI with live Event Logs, Span Waterfall Inspector, Routes Manager, DLQ Replay, Webhook Tester, CSV/JSON export, and Settings.
+- **Dead-Letter Queue (DLQ) with Edit & Bulk Replay** — Automatically captures exhausted `5xx` outages and runaway agent circuit-breaker trips into SQLite DLQ, letting teams fix typos in customer records and retry individually or in bulk.
+- **Instant Failure Alerts (Slack / Feishu / DingTalk)** — Automatically notifies your team's chat group the moment a delivery fails, with one-click test alerts in Settings.
+- **Built-in Business-Friendly Console (EN / 中文)** — Clean light-mode UI designed for both founders/ops and engineers: Customer Summary cards, step-by-step progress, collapsible raw JSON for developers, 1-minute Connections setup, form-based Send Test, and CSV/JSON export.
 
 ![Routes & Targets Manager](./docs/routes-preview.png)
 
@@ -94,8 +95,9 @@ python-api-agent-reliability-kit/
 
 ## Verified Test Suite (`pytest -v`)
 
-10 automated tests verify:
+12 automated tests verify:
 - Real `httpx` HTTP forwarding with `Authorization` header propagation and `429 Retry-After` recovery
 - Live OpenAI-compatible LLM extraction (verified against Google AI Studio `models/gemini-flash-lite-latest`) + deterministic fallback on `500`/malformed responses
+- Instant failure alert formatting & delivery (Slack, Feishu, DingTalk, generic webhooks)
 - Multi-route CRUD (`/api/routes`), per-route HMAC-SHA256 verification (`401` on tamper), and route disable (`403`)
-- SQLite WAL idempotency deduplication, DLQ single & bulk replay, CSV/JSON trace export, and API key masking
+- SQLite WAL idempotency deduplication, DLQ edit-before-replay & bulk replay, CSV/JSON trace export, and API key masking

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>reliability-kit — Event Logs</title>
+  <title>Sync Guard — Activity</title>
   <style>
     :root {
       --bg: #fafafa;
@@ -43,7 +43,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    .app { display: grid; grid-template-columns: 226px 1fr; min-height: 100vh; }
 
     /* Sidebar */
     .sidebar {
@@ -65,20 +65,19 @@
       margin-bottom: 12px;
     }
     .ws-mark {
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
       background: var(--ink);
       color: #fff;
       display: grid;
       place-items: center;
-      font-family: var(--mono);
+      font-weight: 700;
       font-size: 11px;
-      font-weight: 600;
       flex-shrink: 0;
     }
-    .ws-name { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
-    .ws-env { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .ws-name { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
+    .ws-env { font-size: 11px; color: var(--muted); }
 
     .nav-group-label {
       font-size: 11px;
@@ -135,10 +134,9 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
       padding: 0 6px;
-      font-family: var(--mono);
     }
     .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok-dot); }
     .footer-links { display: flex; gap: 6px; padding: 0 4px; align-items: center; }
@@ -150,6 +148,7 @@
       cursor: pointer;
       padding: 2px 4px;
       font-family: var(--sans);
+      text-decoration: none;
     }
     .text-btn:hover { color: var(--text); text-decoration: underline; }
 
@@ -179,7 +178,7 @@
       background: var(--bg);
       outline: none;
     }
-    .search-input { width: 210px; }
+    .search-input { width: 215px; }
     .search-input:focus, .select-input:focus { border-color: #a1a1aa; background: var(--surface); }
 
     .lang-switch {
@@ -248,14 +247,16 @@
     }
     .metric-cell { padding: 13px 18px; border-right: 1px solid var(--border); }
     .metric-cell:last-child { border-right: none; }
+    .metric-cell.clickable { cursor: pointer; transition: background 0.12s ease; }
+    .metric-cell.clickable:hover { background: #fafafa; }
     .metric-label { font-size: 12px; color: var(--muted); font-weight: 450; }
     .metric-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
     .metric-val { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .metric-note { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .metric-note { font-size: 11.5px; color: var(--muted); }
 
     /* Cards & Split */
-    .split { display: grid; grid-template-columns: 1.38fr 1fr; gap: 16px; align-items: start; }
-    .split-even { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+    .split { display: grid; grid-template-columns: 1.32fr 1fr; gap: 16px; align-items: start; }
+    .split-even { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -268,10 +269,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .seg-group {
       display: inline-flex;
@@ -316,17 +317,16 @@
     tbody tr.selected { background: #f4f4f5; }
 
     .mono { font-family: var(--mono); }
-    .sub-line { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .sub-line { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 
     /* Tags */
     .tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 5px;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
       white-space: nowrap;
     }
@@ -340,6 +340,20 @@
     .tag.dlq, .tag.circuit_tripped, .tag.pending, .tag.rejected_auth { background: var(--err-bg); color: var(--err-fg); }
     .tag.dlq .tag-dot, .tag.circuit_tripped .tag-dot, .tag.pending .tag-dot, .tag.rejected_auth .tag-dot { background: var(--err-dot); }
 
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--sidebar);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .pill.high { background: var(--warn-bg); color: var(--warn-fg); border-color: #fde68a; }
+    .pill.money { background: var(--ok-bg); color: var(--ok-fg); border-color: #a7f3d0; }
+
     /* Inspector */
     .inspector-head {
       padding: 13px 16px;
@@ -351,52 +365,133 @@
     .inspector-title { font-size: 13px; font-weight: 600; }
     .inspector-body { padding: 16px; }
 
-    .kv-list { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
-    .kv-row {
+    /* Customer Summary Box */
+    .summary-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .summary-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 7px 11px;
-      border-bottom: 1px solid var(--border-subtle);
-      font-size: 12px;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
     }
-    .kv-row:last-child { border-bottom: none; }
-    .kv-k { color: var(--muted); white-space: nowrap; }
-    .kv-v { font-family: var(--mono); color: var(--text); font-size: 11.5px; text-align: right; word-break: break-all; }
+    .summary-email { font-weight: 600; font-size: 13.5px; color: var(--text); }
+    .summary-phone { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .summary-msg {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--ink);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .sec-head {
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 16px 0 8px;
+      letter-spacing: 0.03em;
+      margin: 14px 0 8px;
     }
-    .wf-list { display: flex; flex-direction: column; gap: 9px; }
-    .wf-item { display: flex; flex-direction: column; gap: 4px; }
-    .wf-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
-    .wf-name { font-weight: 500; }
-    .wf-ms { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .wf-track { height: 5px; background: #f4f4f5; border-radius: 3px; overflow: hidden; }
-    .wf-bar { height: 100%; border-radius: 3px; background: var(--ink); }
-    .wf-bar.ok { background: #18181b; }
-    .wf-bar.warn { background: #d97706; }
-    .wf-bar.skipped { background: #a1a1aa; }
-    .wf-bar.error { background: #dc2626; }
-    .wf-detail { font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
+
+    /* Step Progress */
+    .step-list { display: flex; flex-direction: column; gap: 8px; }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #fcfcfd;
+      border: 1px solid var(--border-subtle);
+    }
+    .step-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-icon.ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .step-icon.warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .step-icon.skipped { background: var(--info-bg); color: var(--info-fg); }
+    .step-icon.error { background: var(--err-bg); color: var(--err-fg); }
+    .step-title { font-weight: 550; color: var(--text); }
+    .step-desc { font-size: 11.5px; color: var(--muted); }
+
+    /* Collapsible Advanced Details */
+    details.adv-box {
+      margin-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+    }
+    details.adv-box summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+      user-select: none;
+      list-style: none;
+    }
+    details.adv-box summary::-webkit-details-marker { display: none; }
+    details.adv-box summary::before { content: "▸ "; display: inline-block; width: 12px; }
+    details.adv-box[open] summary::before { content: "▾ "; }
+    details.adv-box summary:hover { color: var(--text); }
 
     pre.code-block {
       background: #fafafa;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-2);
       overflow-x: auto;
-      max-height: 220px;
-      line-height: 1.55;
+      max-height: 200px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    /* Setup Banner */
+    .guide-banner {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .guide-url-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .guide-url {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* Views */
@@ -406,24 +501,25 @@
     /* Forms */
     .form-pad { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 4px; }
     .field input, .field textarea, .field select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 7px 10px;
-      font-family: var(--mono);
-      font-size: 12px;
+      padding: 8px 10px;
+      font-family: var(--sans);
+      font-size: 12.5px;
       color: var(--text);
       background: var(--bg);
       outline: none;
     }
+    .field input.mono-input { font-family: var(--mono); font-size: 12px; }
     .field input:focus, .field textarea:focus, .field select:focus { border-color: #a1a1aa; background: var(--surface); }
-    .field textarea { min-height: 170px; resize: vertical; line-height: 1.5; }
+    .field textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
     .field-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .input-with-btn { display: flex; gap: 6px; }
     .input-with-btn input { flex: 1; }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
     .check-row input { width: auto; }
 
     /* Presets */
@@ -431,7 +527,7 @@
     .preset-item {
       width: 100%;
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 13px;
       border: none;
       border-bottom: 1px solid var(--border-subtle);
       background: var(--surface);
@@ -442,6 +538,37 @@
     .preset-item.active { background: #f4f4f5; }
     .preset-title { font-weight: 550; font-size: 12.5px; color: var(--text); }
     .preset-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .result-banner {
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    /* Modal for Edit & Retry */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.35);
+      display: none;
+      place-items: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: 480px;
+      max-width: 92vw;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
 
     .toast {
       position: fixed;
@@ -457,7 +584,7 @@
       transform: translateY(6px);
       transition: all 0.18s ease;
       pointer-events: none;
-      z-index: 40;
+      z-index: 80;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
@@ -467,7 +594,7 @@
     <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="ws-header">
-        <div class="ws-mark">rk</div>
+        <div class="ws-mark">SG</div>
         <div>
           <div class="ws-name">Sync Guard</div>
           <div class="ws-env" data-i18n="ws_env">Auto-sync protection</div>
@@ -518,7 +645,7 @@
           <span style="color:#d4d4d8">·</span>
           <button class="text-btn" onclick="resetStore()" data-i18n="btn_clear">Clear</button>
           <span style="color:#d4d4d8">·</span>
-          <a class="text-btn" href="/docs" target="_blank" style="text-decoration:none;">API ↗</a>
+          <a class="text-btn" href="/docs" target="_blank">API ↗</a>
         </div>
       </div>
     </aside>
@@ -527,49 +654,49 @@
     <div class="main">
       <header class="header">
         <div>
-          <h1 class="page-title" id="page-title">Event Logs</h1>
-          <p class="page-sub" id="page-sub">Webhook ingestion, deduplication, LLM schema guardrails &amp; retry traces</p>
+          <h1 class="page-title" id="page-title">Activity</h1>
+          <p class="page-sub" id="page-sub">Track every incoming lead or order, stop duplicates, and confirm safe delivery</p>
         </div>
         <div class="header-actions">
-          <input class="search-input" id="search-box" type="text" placeholder="Filter by email, source, trace ID…" oninput="renderTraces()" />
+          <input class="search-input" id="search-box" type="text" placeholder="Search by customer email or message…" oninput="renderTraces()" />
           <div class="lang-switch" role="group" aria-label="Language">
             <button class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
             <button class="lang-btn" id="lang-zh" onclick="setLang('zh')">中文</button>
           </div>
-          <button class="btn primary" onclick="switchView('tester')" data-i18n="btn_send_test">Send test webhook</button>
+          <button class="btn primary" onclick="switchView('tester')" data-i18n="btn_send_test">Send test</button>
         </div>
       </header>
 
       <div class="content">
-        <!-- VIEW 1: Event Logs -->
+        <!-- VIEW 1: Activity -->
         <section class="view active" id="view-logs">
           <div class="metrics-bar">
             <div class="metric-cell">
-              <div class="metric-label" data-i18n="m_ingested">Events ingested</div>
+              <div class="metric-label" data-i18n="m_ingested">Total received</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-total">0</span>
-                <span class="metric-note" id="m-processed">0 ok</span>
+                <span class="metric-note" id="m-processed">0 delivered</span>
               </div>
             </div>
             <div class="metric-cell">
-              <div class="metric-label" data-i18n="m_dupes">Duplicates blocked</div>
+              <div class="metric-label" data-i18n="m_dupes">Duplicates stopped</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-dupes">0</span>
-                <span class="metric-note" id="m-keys">0 TTL keys</span>
+                <span class="metric-note" id="m-keys">0 protected</span>
               </div>
             </div>
             <div class="metric-cell">
-              <div class="metric-label" data-i18n="m_recoveries">Recoveries (Fallback / Retry)</div>
+              <div class="metric-label" data-i18n="m_recoveries">Auto-recovered</div>
               <div class="metric-row">
                 <span class="metric-val" id="m-recoveries">0</span>
-                <span class="metric-note" id="m-rec-detail">0 fallback · 0 retries</span>
+                <span class="metric-note" id="m-rec-detail">0 backup · 0 retries</span>
               </div>
             </div>
-            <div class="metric-cell">
-              <div class="metric-label" data-i18n="m_p95">P95 latency</div>
+            <div class="metric-cell clickable" onclick="switchView('dlq')">
+              <div class="metric-label" data-i18n="m_retry">Needs retry</div>
               <div class="metric-row">
-                <span class="metric-val" id="m-latency">0.0 ms</span>
-                <span class="metric-note" id="m-dlq-note">0 in DLQ</span>
+                <span class="metric-val" id="m-dlq-val">0</span>
+                <span class="metric-note" id="m-dlq-note">All clear</span>
               </div>
             </div>
           </div>
@@ -580,12 +707,12 @@
                 <div class="toolbar-left">
                   <div class="seg-group" id="filter-tabs">
                     <button class="seg-btn active" data-filter="all" onclick="setFilter('all')" data-i18n="f_all">All</button>
-                    <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')" data-i18n="f_processed">Processed</button>
-                    <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')" data-i18n="f_duplicate">Duplicate</button>
-                    <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Fallback</button>
-                    <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">DLQ</button>
+                    <button class="seg-btn" data-filter="processed" onclick="setFilter('processed')" data-i18n="f_processed">Delivered</button>
+                    <button class="seg-btn" data-filter="duplicate_ignored" onclick="setFilter('duplicate_ignored')" data-i18n="f_duplicate">Duplicates</button>
+                    <button class="seg-btn" data-filter="fallback_used" onclick="setFilter('fallback_used')" data-i18n="f_fallback">Backup</button>
+                    <button class="seg-btn" data-filter="dlq" onclick="setFilter('dlq')" data-i18n="f_dlq">Failed</button>
                   </div>
-                  <select class="select-input" id="route-filter" style="height:28px;font-size:11.5px;" onchange="setRouteFilter(this.value)"></select>
+                  <select class="select-input" id="route-filter" style="height:28px;font-size:11.5px;max-width:120px;" onchange="setRouteFilter(this.value)"></select>
                 </div>
                 <div class="toolbar-right">
                   <button class="btn sm" id="btn-live" onclick="toggleAutoRefresh()" data-i18n="btn_live_off">Auto-refresh: Off</button>
@@ -595,10 +722,10 @@
               <table>
                 <thead>
                   <tr>
-                    <th data-i18n="th_event">Route / Source</th>
-                    <th data-i18n="th_contact">Contact</th>
-                    <th data-i18n="th_outcome">Outcome</th>
-                    <th style="text-align:right" data-i18n="th_latency">Latency</th>
+                    <th data-i18n="th_event">Connection</th>
+                    <th data-i18n="th_contact">Customer &amp; Summary</th>
+                    <th data-i18n="th_outcome">Status</th>
+                    <th style="text-align:right" data-i18n="th_time">Time</th>
                   </tr>
                 </thead>
                 <tbody id="traces-tbody"></tbody>
@@ -607,31 +734,31 @@
 
             <aside class="card" style="position: sticky; top: 18px;">
               <div class="inspector-head">
-                <span class="inspector-title" data-i18n="insp_title">Trace Inspector</span>
-                <span class="mono sub-line" id="insp-id">—</span>
+                <span class="inspector-title" data-i18n="insp_title">Delivery Details</span>
+                <span class="sub-line" id="insp-time">—</span>
               </div>
               <div class="inspector-body" id="inspector-body">
-                <div class="sub-line" data-i18n="insp_empty">Select an event from the log to inspect its execution waterfall and structured payload.</div>
+                <div class="sub-line" data-i18n="insp_empty">Click any row on the left to see customer summary and delivery steps.</div>
               </div>
             </aside>
           </div>
         </section>
 
-        <!-- VIEW 2: Routes & Targets -->
+        <!-- VIEW 2: Connections -->
         <section class="view" id="view-routes">
           <div class="split-even">
             <div class="card">
               <div class="card-toolbar">
-                <span style="font-weight:550;font-size:13px;" data-i18n="rt_list_title">Configured Webhook Routes</span>
-                <button class="btn sm" onclick="newRouteForm()" data-i18n="rt_new">+ New route</button>
+                <span style="font-weight:550;font-size:13px;" data-i18n="rt_list_title">Your Connections</span>
+                <button class="btn sm" onclick="newRouteForm()" data-i18n="rt_new">+ Add connection</button>
               </div>
               <table>
                 <thead>
                   <tr>
-                    <th data-i18n="rt_col_route">Route / Ingest URL</th>
-                    <th data-i18n="rt_col_dest">Destination</th>
+                    <th data-i18n="rt_col_route">Connection</th>
+                    <th data-i18n="rt_col_dest">Forward To</th>
                     <th data-i18n="rt_col_status">Status</th>
-                    <th style="text-align:right" data-i18n="rt_col_actions">Actions</th>
+                    <th style="text-align:right" data-i18n="rt_col_actions">Link</th>
                   </tr>
                 </thead>
                 <tbody id="routes-tbody"></tbody>
@@ -640,82 +767,96 @@
 
             <div class="card">
               <div class="inspector-head">
-                <span class="inspector-title" id="rt-form-title" data-i18n="rt_form_create">Create / Edit Route</span>
+                <span class="inspector-title" data-i18n="rt_form_create">Connection Settings</span>
                 <button class="btn sm danger" id="rt-delete-btn" style="display:none;" onclick="deleteCurrentRoute()" data-i18n="btn_delete">Delete</button>
               </div>
               <div class="form-pad">
-                <div class="form-row-2">
-                  <div class="field">
-                    <label data-i18n="rt_slug">Route Slug</label>
-                    <input id="rt-slug" type="text" placeholder="e.g. hubspot-leads" />
-                    <div class="field-hint mono" id="rt-url-preview">POST /ingest/hubspot-leads</div>
+                <div class="guide-banner">
+                  <div data-i18n="rt_guide">1. Copy your incoming link below → 2. Paste it into HubSpot, Stripe, or n8n → 3. All incoming messages are automatically protected.</div>
+                  <div class="guide-url-row">
+                    <div class="guide-url" id="rt-url-preview">http://localhost:8000/ingest/hubspot-leads</div>
+                    <button class="btn sm primary" type="button" onclick="copyCurrentRouteUrl()" data-i18n="btn_copy_url">Copy link</button>
                   </div>
-                  <div class="field">
-                    <label data-i18n="rt_name">Display Name</label>
-                    <input id="rt-name" type="text" placeholder="HubSpot Lead Sync" />
-                  </div>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="rt_name">Connection Name</label>
+                  <input id="rt-name" type="text" placeholder="e.g. HubSpot Lead Sync" />
                 </div>
                 <div class="field">
-                  <label data-i18n="rt_dest_url">Destination HTTP(S) URL</label>
-                  <input id="rt-dest" type="text" placeholder="https://n8n.yourdomain.com/webhook/leads" />
-                  <div class="field-hint" data-i18n="rt_dest_hint">Any real n8n, Slack, HubSpot, or API URL (or internal://sink/ok for local testing)</div>
+                  <label data-i18n="rt_dest_url">Where to send data (Target URL)</label>
+                  <input id="rt-dest" class="mono-input" type="text" placeholder="https://n8n.yourdomain.com/webhook/leads" />
+                  <div class="field-hint" data-i18n="rt_dest_hint">Paste your n8n, Slack, HubSpot, or app link (keep internal://sink/ok to test locally)</div>
                 </div>
-                <div class="form-row-2">
-                  <div class="field">
-                    <label data-i18n="rt_auth">Upstream Auth Header (Optional)</label>
-                    <input id="rt-auth" type="text" placeholder="Bearer sk-..." />
-                  </div>
-                  <div class="field">
-                    <label data-i18n="rt_source">Source Label</label>
-                    <input id="rt-source" type="text" placeholder="hubspot_webhook" />
-                  </div>
+
+                <div style="display:flex;gap:18px;padding:2px 0;">
+                  <label class="check-row"><input type="checkbox" id="rt-llm" checked /><span data-i18n="rt_enable_llm">Auto-extract intent &amp; budget with AI</span></label>
+                  <label class="check-row"><input type="checkbox" id="rt-enabled" checked /><span data-i18n="rt_enabled">Active</span></label>
                 </div>
-                <div class="field">
-                  <label data-i18n="rt_secret">HMAC-SHA256 Signing Secret (Optional)</label>
-                  <div class="input-with-btn">
-                    <input id="rt-secret" type="text" placeholder="Leave blank to disable signature check" />
-                    <button class="btn sm" type="button" onclick="generateRouteSecret()" data-i18n="rt_gen_secret">Generate</button>
+
+                <details class="adv-box" style="margin-top:4px;">
+                  <summary data-i18n="rt_adv_toggle">Advanced settings (security secret, retries &amp; curl)</summary>
+                  <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+                    <div class="form-row-2">
+                      <div class="field">
+                        <label data-i18n="rt_slug">Short Link Name</label>
+                        <input id="rt-slug" class="mono-input" type="text" placeholder="hubspot-leads" />
+                      </div>
+                      <div class="field">
+                        <label data-i18n="rt_source">Source Label</label>
+                        <input id="rt-source" class="mono-input" type="text" placeholder="hubspot_webhook" />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label data-i18n="rt_auth">Target Access Header (Optional)</label>
+                      <input id="rt-auth" class="mono-input" type="text" placeholder="Bearer sk-..." />
+                    </div>
+                    <div class="field">
+                      <label data-i18n="rt_secret">Security Secret (Optional)</label>
+                      <div class="input-with-btn">
+                        <input id="rt-secret" class="mono-input" type="text" placeholder="Leave blank if not needed" />
+                        <button class="btn sm" type="button" onclick="generateRouteSecret()" data-i18n="rt_gen_secret">Generate</button>
+                      </div>
+                    </div>
+                    <div class="form-row-2">
+                      <div class="field">
+                        <label data-i18n="rt_retries">Retry Attempts</label>
+                        <input id="rt-retries" type="number" min="1" max="10" value="3" />
+                      </div>
+                      <div class="field">
+                        <label data-i18n="rt_ttl">Duplicate Window (sec)</label>
+                        <input id="rt-ttl" type="number" min="10" max="604800" value="3600" />
+                      </div>
+                    </div>
+                    <div>
+                      <button class="btn sm" type="button" onclick="copyRouteCurl()" data-i18n="rt_copy_curl">Copy curl command</button>
+                    </div>
                   </div>
-                </div>
-                <div class="form-row-2">
-                  <div class="field">
-                    <label data-i18n="rt_retries">Max Retry Attempts</label>
-                    <input id="rt-retries" type="number" min="1" max="10" value="3" />
-                  </div>
-                  <div class="field">
-                    <label data-i18n="rt_ttl">Idempotency TTL (sec)</label>
-                    <input id="rt-ttl" type="number" min="10" max="604800" value="3600" />
-                  </div>
-                </div>
-                <div style="display:flex;gap:18px;padding:4px 0;">
-                  <label class="check-row"><input type="checkbox" id="rt-llm" checked /><span data-i18n="rt_enable_llm">Enable LLM extraction &amp; fallback</span></label>
-                  <label class="check-row"><input type="checkbox" id="rt-enabled" checked /><span data-i18n="rt_enabled">Route active</span></label>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
-                  <button class="btn" onclick="copyRouteCurl()" data-i18n="rt_copy_curl">Copy curl</button>
-                  <button class="btn primary" onclick="saveRoute()" data-i18n="btn_save_route">Save route</button>
+                </details>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+                  <button class="btn primary" onclick="saveRoute()" data-i18n="btn_save_route">Save connection</button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 3: Dead-Letter Queue -->
+        <!-- VIEW 3: Needs Retry -->
         <section class="view" id="view-dlq">
           <div class="card">
             <div class="card-toolbar">
-              <span style="font-weight:550;font-size:13px;" data-i18n="dlq_card_title">Failed &amp; Circuit-Tripped Events</span>
+              <span style="font-weight:550;font-size:13px;" data-i18n="dlq_card_title">Saved Items Waiting for Retry</span>
               <div class="toolbar-right">
-                <button class="btn primary sm" onclick="replayAllDlq()" data-i18n="dlq_replay_all">Replay All Pending</button>
+                <button class="btn primary sm" onclick="replayAllDlq()" data-i18n="dlq_replay_all">Retry All</button>
               </div>
             </div>
             <table>
               <thead>
                 <tr>
-                  <th data-i18n="th_dlq_id">DLQ ID</th>
-                  <th data-i18n="th_source">Route / Source</th>
-                  <th data-i18n="th_reason">Failure Reason</th>
-                  <th data-i18n="th_attempts">Attempts</th>
+                  <th data-i18n="th_dlq_cust">Customer</th>
+                  <th data-i18n="th_source">Connection</th>
+                  <th data-i18n="th_reason">Why It Failed</th>
                   <th data-i18n="th_status">Status</th>
                   <th style="text-align:right" data-i18n="th_action">Action</th>
                 </tr>
@@ -725,33 +866,46 @@
           </div>
         </section>
 
-        <!-- VIEW 4: Webhook Tester -->
+        <!-- VIEW 4: Send Test (Zero JSON required!) -->
         <section class="view" id="view-tester">
           <div class="pg-grid">
             <div class="card">
-              <div class="card-toolbar"><span style="font-weight:550;font-size:12.5px;" data-i18n="pg_presets">Scenario Presets</span></div>
+              <div class="card-toolbar"><span style="font-weight:550;font-size:12.5px;" data-i18n="pg_presets">Quick Test Scenarios</span></div>
               <div id="preset-list"></div>
             </div>
             <div class="card">
               <div class="card-toolbar">
                 <div class="toolbar-left">
-                  <span class="mono" style="font-size:12px;font-weight:550;">POST /ingest/</span>
-                  <select class="select-input" id="pg-route" style="height:26px;font-family:var(--mono);font-size:11.5px;"></select>
+                  <span style="font-size:12px;font-weight:550;" data-i18n="pg_target_label">Send to:</span>
+                  <select class="select-input" id="pg-route" style="height:26px;font-size:12px;"></select>
                 </div>
-                <button class="btn primary sm" onclick="sendCustomWebhook()" data-i18n="pg_send">Send Request</button>
+                <button class="btn primary sm" onclick="sendFriendlyTest()" data-i18n="pg_send">Send Test Now</button>
               </div>
               <div class="form-pad">
-                <div class="field">
-                  <label>X-Idempotency-Key</label>
-                  <input id="pg-key" type="text" value="evt_custom_1001" />
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="pg_email">Customer Email</label>
+                    <input id="pg-email" type="text" placeholder="alex@company.com" />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="pg_phone">Phone Number</label>
+                    <input id="pg-phone" type="text" placeholder="(415) 555-0192" />
+                  </div>
                 </div>
                 <div class="field">
-                  <label data-i18n="pg_body_label">JSON Body</label>
-                  <textarea id="pg-body"></textarea>
+                  <label data-i18n="pg_message">Customer Message</label>
+                  <textarea id="pg-message" placeholder="Describe what the customer wrote..."></textarea>
                 </div>
+
                 <div id="pg-result-wrap" style="display:none;">
-                  <div class="sec-head" style="margin-top:4px;" data-i18n="pg_live_res">Live Response</div>
-                  <pre class="code-block" id="pg-result"></pre>
+                  <div class="result-banner">
+                    <span id="pg-result-summary" style="font-weight:500;"></span>
+                    <button class="btn sm" onclick="switchView('logs')" data-i18n="pg_view_activity">View in Activity →</button>
+                  </div>
+                  <details class="adv-box">
+                    <summary data-i18n="adv_json_toggle">Developer details (Raw JSON)</summary>
+                    <pre class="code-block" id="pg-result"></pre>
+                  </details>
                 </div>
               </div>
             </div>
@@ -763,32 +917,19 @@
           <div class="split-even">
             <div class="card">
               <div class="inspector-head">
-                <span class="inspector-title" data-i18n="set_llm_title">LLM Extraction Provider (OpenAI-Compatible)</span>
-                <span class="tag active" id="set-llm-badge" style="display:none;"><span class="tag-dot"></span><span data-i18n="set_configured">Configured</span></span>
+                <span class="inspector-title" data-i18n="set_alert_title">Instant Failure Alerts (Slack / Feishu / DingTalk)</span>
+                <span class="tag active" id="set-alert-badge" style="display:none;"><span class="tag-dot"></span><span data-i18n="set_active">Active</span></span>
               </div>
               <div class="form-pad">
+                <p style="font-size:12.5px;color:var(--text-2);" data-i18n="set_alert_desc">
+                  Never miss a dropped customer. Paste your Slack, Feishu, or DingTalk group bot URL below and Sync Guard will message your team immediately whenever a delivery fails.
+                </p>
                 <div class="field">
-                  <label data-i18n="set_base_url">API Base URL</label>
-                  <input id="set-base-url" type="text" placeholder="https://api.openai.com/v1" />
-                  <div class="field-hint" data-i18n="set_base_hint">Works with OpenAI, DeepSeek (https://api.deepseek.com/v1), OpenRouter, or local Ollama</div>
+                  <label data-i18n="set_alert_url">Alert Webhook URL</label>
+                  <input id="set-alert-url" class="mono-input" type="text" placeholder="https://hooks.slack.com/services/... or https://open.feishu.cn/open-apis/bot/v2/hook/..." />
                 </div>
-                <div class="form-row-2">
-                  <div class="field">
-                    <label data-i18n="set_model">Model Name</label>
-                    <input id="set-model" type="text" placeholder="gpt-4o-mini / deepseek-chat" />
-                  </div>
-                  <div class="field">
-                    <label data-i18n="set_timeout">Timeout (sec)</label>
-                    <input id="set-timeout" type="number" min="2" max="60" value="10" />
-                  </div>
-                </div>
-                <div class="field">
-                  <label data-i18n="set_api_key">API Key</label>
-                  <input id="set-api-key" type="password" placeholder="Leave blank to keep existing or use deterministic fallback" />
-                  <div class="field-hint mono" id="set-key-hint"></div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
-                  <button class="btn" onclick="testLlmSettings()" data-i18n="set_test_btn">Test Connection</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+                  <button class="btn" onclick="testAlertSettings()" data-i18n="set_test_alert">Send Test Alert</button>
                   <button class="btn primary" onclick="saveSettings()" data-i18n="set_save_btn">Save Settings</button>
                 </div>
               </div>
@@ -796,21 +937,66 @@
 
             <div class="card">
               <div class="inspector-head">
-                <span class="inspector-title" data-i18n="set_guide_title">Production Deployment Quick Guide</span>
+                <span class="inspector-title" data-i18n="set_llm_title">AI Message Reader (Optional)</span>
+                <span class="tag active" id="set-llm-badge" style="display:none;"><span class="tag-dot"></span><span data-i18n="set_configured">Connected</span></span>
               </div>
               <div class="form-pad">
-                <p style="font-size:12.5px;color:var(--text-2);" data-i18n="set_guide_p1">
-                  Point HubSpot, Stripe, or n8n webhooks to this gateway instead of directly hitting brittle downstream endpoints. Every delivery is verified, deduplicated in SQLite WAL, retried with backoff on 429/5xx, and preserved in DLQ on outage.
-                </p>
-                <div class="sec-head" style="margin-top:4px;" data-i18n="set_guide_cmd">Run with Docker Compose</div>
-                <pre class="code-block">docker compose up -d
-# Gateway UI:   http://localhost:8000
-# Ingest URL:   POST http://localhost:8000/ingest/&lt;route-slug&gt;
-# OpenAPI Docs: http://localhost:8000/docs</pre>
+                <div class="field">
+                  <label data-i18n="set_base_url">AI Service URL</label>
+                  <input id="set-base-url" class="mono-input" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" />
+                  <div class="field-hint" data-i18n="set_base_hint">Works with Google AI Studio (Gemini), DeepSeek, OpenAI, or local Ollama</div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label data-i18n="set_model">Model Name</label>
+                    <input id="set-model" class="mono-input" type="text" placeholder="models/gemini-flash-lite-latest" />
+                  </div>
+                  <div class="field">
+                    <label data-i18n="set_timeout">Wait Limit (sec)</label>
+                    <input id="set-timeout" type="number" min="2" max="60" value="10" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="set_api_key">API Key</label>
+                  <input id="set-api-key" class="mono-input" type="password" placeholder="Leave blank to use built-in rules" />
+                  <div class="field-hint" id="set-key-hint"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+                  <button class="btn" onclick="testLlmSettings()" data-i18n="set_test_btn">Test Connection</button>
+                  <button class="btn primary" onclick="saveSettings()" data-i18n="set_save_btn">Save Settings</button>
+                </div>
               </div>
             </div>
           </div>
         </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit & Retry Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-card">
+      <div class="inspector-head">
+        <span class="inspector-title" data-i18n="modal_edit_title">Fix Customer Info &amp; Retry</span>
+        <button class="text-btn" onclick="closeEditModal()">✕</button>
+      </div>
+      <div class="form-pad">
+        <div class="field">
+          <label data-i18n="pg_email">Customer Email</label>
+          <input id="ed-email" type="text" />
+        </div>
+        <div class="field">
+          <label data-i18n="pg_phone">Phone Number</label>
+          <input id="ed-phone" type="text" />
+        </div>
+        <div class="field">
+          <label data-i18n="pg_message">Customer Message</label>
+          <textarea id="ed-message"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn" onclick="closeEditModal()" data-i18n="btn_cancel">Cancel</button>
+          <button class="btn primary" onclick="submitEditReplay()" data-i18n="btn_save_retry">Save &amp; Retry Now</button>
+        </div>
       </div>
     </div>
   </div>
@@ -833,86 +1019,93 @@
         btn_seed: 'Load demo',
         btn_clear: 'Clear',
         btn_send_test: 'Send test',
-        search_ph: 'Search by email, source, or ID…',
+        search_ph: 'Search customer or message…',
         view_titles: {
           logs: ['Activity', 'Track every incoming lead or order, stop duplicates, and confirm safe delivery'],
           routes: ['Connections', 'Choose where incoming data from HubSpot, Stripe, or n8n should be forwarded'],
-          dlq: ['Needs Retry', 'Items safely saved during outages — click Retry when your app is back online'],
+          dlq: ['Needs Retry', 'Items safely saved during outages — fix typos or click Retry when your app is back'],
           tester: ['Send Test', 'Try common real-world scenarios and see how Sync Guard protects your workflow'],
-          settings: ['Settings', 'Connect your AI model (Gemini, DeepSeek, or OpenAI) to auto-read customer messages'],
+          settings: ['Settings', 'Set up instant failure alerts (Slack/Feishu) and optional AI message reading'],
         },
         m_ingested: 'Total received',
         m_dupes: 'Duplicates stopped',
         m_recoveries: 'Auto-recovered',
-        m_p95: 'Response speed',
+        m_retry: 'Needs retry',
         m_ok_unit: n => `${n} delivered`,
         m_ttl_unit: n => `${n} protected`,
         m_rec_unit: (f, r) => `${f} backup · ${r} retries`,
-        m_dlq_unit: n => `${n} waiting retry`,
+        m_dlq_waiting: n => n > 0 ? 'Click to review →' : 'All clear',
         f_all: 'All',
         f_processed: 'Delivered',
         f_duplicate: 'Duplicates',
         f_fallback: 'Backup',
         f_dlq: 'Failed',
         all_routes: 'All connections',
-        btn_live_off: 'Auto-refresh: Off',
-        btn_live_on: 'Auto-refresh: 5s',
+        btn_live_off: 'Live: Off',
+        btn_live_on: 'Live: 5s',
         btn_export_csv: 'Export CSV',
-        th_event: 'Connection / Source',
-        th_contact: 'Customer',
+        th_event: 'Connection',
+        th_contact: 'Customer & Summary',
         th_outcome: 'Status',
-        th_latency: 'Speed',
+        th_time: 'Time',
         insp_title: 'Delivery Details',
-        insp_empty: 'Click any row on the left to see step-by-step progress and extracted customer info.',
+        insp_empty: 'Click any row on the left to see customer summary and delivery steps.',
         no_events: 'No matching records.',
         no_recorded: 'No activity yet.',
-        kv_route: 'Connection',
-        kv_outcome: 'Status',
-        kv_dedupe: 'Unique ID',
-        kv_lat_ret: 'Time / Retries',
-        kv_sig: 'Security check',
-        retries_fmt: (ms, r) => `${ms} ms · ${r} retries`,
-        sec_waterfall: 'Step-by-Step Progress',
-        sec_payload: 'Raw Data (Advanced)',
+        sec_waterfall: 'Processing Steps',
+        adv_json_toggle: 'Developer details (Trace ID & Raw JSON)',
         rt_list_title: 'Your Connections',
         rt_new: '+ Add connection',
-        rt_col_route: 'Name / Incoming Link',
+        rt_col_route: 'Connection',
         rt_col_dest: 'Forward To',
         rt_col_status: 'Status',
-        rt_col_actions: 'Actions',
+        rt_col_actions: 'Link',
         rt_form_create: 'Connection Settings',
+        rt_guide: '1. Copy your incoming link below → 2. Paste it into HubSpot, Stripe, or n8n → 3. All incoming messages are automatically protected.',
         rt_slug: 'Short Link Name',
-        rt_name: 'Display Name',
-        rt_dest_url: 'Forward To (URL)',
-        rt_dest_hint: 'Paste your n8n, Slack, HubSpot, or app link (or keep internal://sink/ok to test locally)',
-        rt_auth: 'Access Token / Header (Optional)',
-        rt_source: 'Source Name',
+        rt_name: 'Connection Name',
+        rt_dest_url: 'Where to send data (Target URL)',
+        rt_dest_hint: 'Paste your n8n, Slack, HubSpot, or app link (keep internal://sink/ok to test locally)',
+        rt_auth: 'Target Access Header (Optional)',
+        rt_source: 'Source Label',
         rt_secret: 'Security Secret (Optional)',
         rt_gen_secret: 'Generate',
         rt_retries: 'Retry Attempts',
         rt_ttl: 'Duplicate Window (sec)',
         rt_enable_llm: 'Auto-extract intent & budget with AI',
         rt_enabled: 'Active',
-        rt_copy_curl: 'Copy test command',
-        btn_save_route: 'Save',
+        rt_adv_toggle: 'Advanced settings (security secret, retries & curl)',
+        rt_copy_curl: 'Copy curl command',
+        btn_save_route: 'Save connection',
         btn_delete: 'Delete',
         btn_copy_url: 'Copy link',
         dlq_card_title: 'Saved Items Waiting for Retry',
         dlq_replay_all: 'Retry All',
-        th_dlq_id: 'Item ID',
-        th_source: 'Connection / Source',
+        th_dlq_cust: 'Customer',
+        th_source: 'Connection',
         th_reason: 'Why It Failed',
-        th_attempts: 'Tries',
         th_status: 'Status',
         th_action: 'Action',
         dlq_empty: 'All clear — nothing waiting for retry.',
+        btn_edit_retry: 'Edit & Retry',
         btn_replay: 'Retry now',
         btn_discard: 'Remove',
         replayed_label: 'Sent',
+        modal_edit_title: 'Fix Customer Info & Retry',
+        btn_cancel: 'Cancel',
+        btn_save_retry: 'Save & Retry Now',
         pg_presets: 'Quick Test Scenarios',
-        pg_send: 'Send Now',
-        pg_body_label: 'Sample Message (JSON)',
-        pg_live_res: 'Result',
+        pg_target_label: 'Send to:',
+        pg_send: 'Send Test Now',
+        pg_email: 'Customer Email',
+        pg_phone: 'Phone Number',
+        pg_message: 'Customer Message',
+        pg_view_activity: 'View in Activity →',
+        set_alert_title: 'Instant Failure Alerts (Slack / Feishu / DingTalk)',
+        set_active: 'Active',
+        set_alert_desc: 'Never miss a dropped customer. Paste your Slack, Feishu, or DingTalk group bot URL below and Sync Guard will message your team immediately whenever a delivery fails.',
+        set_alert_url: 'Alert Webhook URL',
+        set_test_alert: 'Send Test Alert',
         set_llm_title: 'AI Message Reader (Optional)',
         set_configured: 'Connected',
         set_base_url: 'AI Service URL',
@@ -923,10 +1116,12 @@
         set_key_saved: k => `Saved key: ${k} (leave blank to keep)`,
         set_key_none: 'No key set — using built-in smart rules automatically',
         set_test_btn: 'Test Connection',
-        set_save_btn: 'Save',
-        set_guide_title: 'How to Start in 1 Minute',
-        set_guide_p1: 'Instead of sending HubSpot, Stripe, or website form data straight to a fragile script, point them to a Connection link here. Sync Guard blocks duplicates, retries temporary errors, and saves failed leads so you never lose a customer.',
-        set_guide_cmd: 'One-Command Self-Hosting',
+        set_save_btn: 'Save Settings',
+        intent_labels: { bug_fix: 'Bug Fix', integration: 'Integration', general: 'General Inquiry' },
+        urgency_labels: { high: 'Urgent', normal: 'Normal' },
+        time_just_now: 'Just now',
+        time_min_ago: m => `${m}m ago`,
+        time_hr_ago: h => `${h}h ago`,
         status_labels: {
           processed: 'Delivered',
           duplicate_ignored: 'Duplicate',
@@ -940,11 +1135,11 @@
           paused: 'Paused',
         },
         step_names: {
-          'HMAC Signature Verify': '1. Security Check',
-          'Normalize & Dedupe': '2. Duplicate Check',
-          'Agent Loop Guard': '3. Safety Limit',
-          'LLM Schema Guard': '4. AI Info Extraction',
-          'CRM Sync (Backoff)': '5. Send to Destination',
+          'HMAC Signature Verify': 'Security Check',
+          'Normalize & Dedupe': 'Duplicate Check',
+          'Agent Loop Guard': 'Safety Limit',
+          'LLM Schema Guard': 'AI Info Extraction',
+          'CRM Sync (Backoff)': 'Send to Destination',
         },
         preset_text: {
           happy: ['Normal Customer Lead', 'Clean message delivered smoothly to CRM'],
@@ -954,8 +1149,8 @@
           outage503: ['Destination Down → Save', 'Target is offline — saved safely in Needs Retry'],
           loop: ['Runaway Automation Loop', 'Stops infinite loop before wasting AI credits'],
         },
-        toast_delivered: s => `Result: ${s}`,
-        toast_replayed: (id, s) => `Retried ${id}: ${s}`,
+        toast_delivered: s => `Done: ${s}`,
+        toast_replayed: s => `Retry result: ${s}`,
         toast_replay_all: (ok, tot) => `Retried ${ok} of ${tot} items`,
         toast_seeded: 'Loaded 6 realistic examples',
         toast_cleared: 'Cleared activity history',
@@ -963,7 +1158,6 @@
         toast_route_saved: s => `Saved connection: ${s}`,
         toast_route_deleted: s => `Deleted connection: ${s}`,
         toast_settings_saved: 'Settings saved',
-        toast_bad_json: m => `Please check JSON format: ${m}`,
       },
       zh: {
         doc_title: 'Sync Guard — 同步记录',
@@ -974,27 +1168,27 @@
         nav_dlq: '失败待补发',
         nav_dev: '工具与设置',
         nav_tester: '模拟测试',
-        nav_settings: 'AI 与设置',
+        nav_settings: '通知与设置',
         sys_healthy: '运行正常',
         btn_seed: '加载示例',
         btn_clear: '清空',
         btn_send_test: '发一条测试',
-        search_ph: '搜索客户邮箱、来源或编号…',
+        search_ph: '搜索客户邮箱、留言内容…',
         view_titles: {
           logs: ['同步记录', '像查快递一样追踪每一条客户线索与订单，拦截重复并确保送达'],
           routes: ['数据通道', '配置 HubSpot、Stripe 或表单的数据要转发到哪里，一键复制接入链接'],
-          dlq: ['失败待补发', '目标系统宕机时自动帮你兜住的客户数据，修好后点一下就能全部补发'],
-          tester: ['模拟测试', '一键模拟“重复提交、对方限流、系统宕机”等真实场景，看看保护效果'],
-          settings: ['AI 与设置', '可选接入 Gemini / DeepSeek / OpenAI，自动从客户留言里提取意向和预算'],
+          dlq: ['失败待补发', '目标系统故障时自动帮你兜住的客户数据，改完错别字或点一下就能补发'],
+          tester: ['模拟测试', '不用写代码，直接选一个常见翻车场景发送测试，查看保护效果'],
+          settings: ['通知与设置', '配置失败主动告警（飞书/Slack/钉钉）以及可选的 AI 留言识别'],
         },
         m_ingested: '共收到消息',
         m_dupes: '已拦截重复',
         m_recoveries: '自动修复次数',
-        m_p95: '响应速度',
+        m_retry: '失败待补发',
         m_ok_unit: n => `${n} 条已送达`,
         m_ttl_unit: n => `${n} 条防重保护中`,
         m_rec_unit: (f, r) => `${f} 次备用规则 · ${r} 次重试`,
-        m_dlq_unit: n => `${n} 条待补发`,
+        m_dlq_waiting: n => n > 0 ? '点击前往补发 →' : '全部正常',
         f_all: '全部',
         f_processed: '已送达',
         f_duplicate: '已去重',
@@ -1004,31 +1198,26 @@
         btn_live_off: '自动刷新：关',
         btn_live_on: '自动刷新：5秒',
         btn_export_csv: '导出表格',
-        th_event: '数据通道 / 来源',
-        th_contact: '客户信息',
+        th_event: '数据通道',
+        th_contact: '客户与业务摘要',
         th_outcome: '状态',
-        th_latency: '耗时',
+        th_time: '时间',
         insp_title: '送达详情',
-        insp_empty: '点击左侧任意一条记录，查看每一步处理进度与提取出的客户信息。',
+        insp_empty: '点击左侧任意一条记录，查看客户留言摘要与每一步处理进度。',
         no_events: '暂无匹配记录。',
         no_recorded: '暂无同步记录。',
-        kv_route: '所属通道',
-        kv_outcome: '当前状态',
-        kv_dedupe: '防重编号',
-        kv_lat_ret: '耗时 / 重试',
-        kv_sig: '安全校验',
-        retries_fmt: (ms, r) => `${ms} ms · 重试 ${r} 次`,
         sec_waterfall: '处理进度',
-        sec_payload: '原始数据（高级）',
+        adv_json_toggle: '查看开发者详情（Trace ID 与原始 JSON）',
         rt_list_title: '已配置的数据通道',
         rt_new: '+ 新建通道',
-        rt_col_route: '名称 / 接入地址',
+        rt_col_route: '通道名称',
         rt_col_dest: '转发给谁',
         rt_col_status: '状态',
-        rt_col_actions: '操作',
+        rt_col_actions: '链接',
         rt_form_create: '通道配置',
+        rt_guide: '1. 复制下方接入链接 → 2. 粘贴到 HubSpot / Stripe / n8n 的 Webhook 设置 → 3. 立即生效，自动防重防丢单。',
         rt_slug: '通道短名称',
-        rt_name: '展示名称',
+        rt_name: '通道名称',
         rt_dest_url: '目标接收地址（URL）',
         rt_dest_hint: '粘贴你的 n8n、Slack、HubSpot 或业务系统地址（本地体验可保留 internal://sink/ok）',
         rt_auth: '目标访问密钥（可选）',
@@ -1039,26 +1228,38 @@
         rt_ttl: '防重保护时长（秒）',
         rt_enable_llm: '自动用 AI 提取客户意向与预算',
         rt_enabled: '启用该通道',
-        rt_copy_curl: '复制测试命令',
-        btn_save_route: '保存配置',
+        rt_adv_toggle: '高级设置（安全密钥、重试次数与 curl 命令）',
+        rt_copy_curl: '复制 curl 命令',
+        btn_save_route: '保存通道',
         btn_delete: '删除',
         btn_copy_url: '复制链接',
-        dlq_card_title: '自动暂存的失败记录（不丢单）',
+        dlq_card_title: '自动暂存的失败记录（绝不丢单）',
         dlq_replay_all: '一键全部补发',
-        th_dlq_id: '记录编号',
-        th_source: '通道 / 来源',
+        th_dlq_cust: '客户信息',
+        th_source: '所属通道',
         th_reason: '失败原因',
-        th_attempts: '已尝试',
         th_status: '状态',
         th_action: '操作',
         dlq_empty: '很干净，目前没有需要补发的记录。',
+        btn_edit_retry: '修改并补发',
         btn_replay: '立即补发',
         btn_discard: '移除',
         replayed_label: '已补发',
+        modal_edit_title: '修改客户信息并重新发送',
+        btn_cancel: '取消',
+        btn_save_retry: '保存并立即补发',
         pg_presets: '常见翻车场景模拟',
-        pg_send: '立即发送',
-        pg_body_label: '模拟客户数据（JSON）',
-        pg_live_res: '返回结果',
+        pg_target_label: '发送到通道：',
+        pg_send: '立即发送测试',
+        pg_email: '客户邮箱',
+        pg_phone: '客户电话',
+        pg_message: '客户留言内容',
+        pg_view_activity: '去同步记录查看 →',
+        set_alert_title: '失败主动告警（飞书 / Slack / 钉钉群机器人）',
+        set_active: '已启用',
+        set_alert_desc: '不用每天盯屏查账。填入你的飞书、Slack 或钉钉群机器人地址，只要有客户线索同步失败，系统会第一时间发群消息通知你一键补发。',
+        set_alert_url: '群机器人 Webhook 地址',
+        set_test_alert: '发送测试告警',
         set_llm_title: 'AI 留言识别设置（可选）',
         set_configured: '已连接',
         set_base_url: 'AI 接口地址',
@@ -1070,9 +1271,11 @@
         set_key_none: '未填写密钥 — 当前自动使用内置规则识别，零成本可用',
         set_test_btn: '测试连接',
         set_save_btn: '保存设置',
-        set_guide_title: '1 分钟上手说明',
-        set_guide_p1: '别再把 HubSpot、Stripe 或官网表单直接裸连到容易出错的脚本。先把数据发到这里的数据通道：重复提交会自动挡住，对方限流会自动重试，对方宕机时数据会锁进“失败待补发”里，修好后点一下就能全部补发，绝不丢客户。',
-        set_guide_cmd: '一键部署命令',
+        intent_labels: { bug_fix: '故障修复', integration: '系统对接', general: '普通咨询' },
+        urgency_labels: { high: '紧急', normal: '普通' },
+        time_just_now: '刚刚',
+        time_min_ago: m => `${m} 分钟前`,
+        time_hr_ago: h => `${h} 小时前`,
         status_labels: {
           processed: '已送达',
           duplicate_ignored: '已拦截重复',
@@ -1086,11 +1289,11 @@
           paused: '已暂停',
         },
         step_names: {
-          'HMAC Signature Verify': '1. 安全校验',
-          'Normalize & Dedupe': '2. 重复检查',
-          'Agent Loop Guard': '3. 防卡死保护',
-          'LLM Schema Guard': '4. AI 信息提取',
-          'CRM Sync (Backoff)': '5. 发送到目标系统',
+          'HMAC Signature Verify': '安全校验',
+          'Normalize & Dedupe': '重复检查',
+          'Agent Loop Guard': '防卡死保护',
+          'LLM Schema Guard': 'AI 信息提取',
+          'CRM Sync (Backoff)': '发送到目标系统',
         },
         preset_text: {
           happy: ['正常客户咨询', '格式正常，直接安全送达 CRM'],
@@ -1101,7 +1304,7 @@
           loop: ['流程死循环保护', '检测到异常死循环立即叫停，避免白烧 AI 费用'],
         },
         toast_delivered: s => `处理结果：${s}`,
-        toast_replayed: (id, s) => `已补发 ${id}：${s}`,
+        toast_replayed: s => `补发结果：${s}`,
         toast_replay_all: (ok, tot) => `已完成补发：${ok}/${tot} 条成功`,
         toast_seeded: '已加载 6 条典型业务示例',
         toast_cleared: '已清空记录',
@@ -1109,7 +1312,6 @@
         toast_route_saved: s => `已保存通道：${s}`,
         toast_route_deleted: s => `已删除通道：${s}`,
         toast_settings_saved: '设置已保存',
-        toast_bad_json: m => `JSON 格式有误：${m}`,
       }
     };
 
@@ -1126,92 +1328,124 @@
     let selectedTraceId = null;
     let selectedPresetId = 'happy';
     let editingRouteSlug = null;
+    let editingDlqId = null;
     let autoRefreshTimer = null;
 
     const PRESETS = [
       {
         id: 'happy',
+        email: 'alex.rivera@cloudscale.io',
+        phone: '(415) 555-0192',
+        message: 'Need HubSpot sync stabilized before launch, fixed budget $250',
+        mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```',
+        simulate_upstream: 'ok',
         key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}`,
-        body: {
-          email: 'alex.rivera@cloudscale.io',
-          phone: '(415) 555-0192',
-          source: 'hubspot_webhook',
-          message: 'Need FastAPI + HubSpot sync stabilized before launch, $250 fixed',
-          mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```',
-          simulate_upstream: 'ok'
-        }
       },
       {
         id: 'duplicate',
+        email: 'sarah.chen@acmeops.io',
+        phone: '+1 415-890-2311',
+        message: 'Duplicate form submission from customer double-click',
+        mock_llm_raw: null,
+        simulate_upstream: 'ok',
         key: () => 'evt_hs_9012',
-        body: {
-          email: 'SARAH.CHEN@ACMEOPS.IO ',
-          phone: '+1 415-890-2311',
-          source: 'hubspot_webhook',
-          message: 'Retry delivery after upstream timeout',
-          simulate_upstream: 'ok'
-        }
       },
       {
         id: 'fallback',
+        email: 'maya@pipelinehq.com',
+        phone: '(646) 555-0148',
+        message: 'Urgent 429 error in invoice sync workflow, budget $180',
+        mock_llm_raw: 'Apologies, I cannot format JSON right now...',
+        simulate_upstream: 'ok',
         key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}`,
-        body: {
-          email: 'maya@pipelinehq.com',
-          phone: '(646) 555-0148',
-          source: 'n8n_workflow',
-          message: 'Urgent 429 error in Claude node when parsing invoices, budget $180',
-          mock_llm_raw: 'Apologies, I cannot output valid JSON right now...',
-          simulate_upstream: 'ok'
-        }
       },
       {
         id: 'rate429',
+        email: 'ops@metricflow.io',
+        phone: '+1 312-555-0133',
+        message: 'CRM sync hits rate limits every hour, budget $220',
+        mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}',
+        simulate_upstream: 'rate_limit_429',
         key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}`,
-        body: {
-          email: 'ops@metricflow.io',
-          phone: '+13125550133',
-          source: 'stripe_webhook',
-          message: 'Sync fails on CRM 429 rate limits every hour, $220',
-          mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}',
-          simulate_upstream: 'rate_limit_429'
-        }
       },
       {
         id: 'outage503',
+        email: 'eng@harborops.co',
+        phone: '(617) 555-0166',
+        message: 'Pipedrive is offline during batch import, budget $200',
+        mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}',
+        simulate_upstream: 'outage_503',
         key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}`,
-        body: {
-          email: 'eng@harborops.co',
-          phone: '(617) 555-0166',
-          source: 'pipedrive_webhook',
-          message: 'Pipedrive API returns 503 during peak batch import',
-          mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}',
-          simulate_upstream: 'outage_503'
-        }
       },
       {
         id: 'loop',
+        email: 'agent@foundryai.dev',
+        phone: '(206) 555-0190',
+        message: 'AI automation stuck in infinite retry loop',
+        mock_llm_raw: null,
+        simulate_upstream: 'agent_loop',
         key: () => `evt_agent_${Math.floor(1000 + Math.random() * 9000)}`,
-        body: {
-          email: 'agent@foundryai.dev',
-          phone: '(206) 555-0190',
-          source: 'langgraph_worker',
-          message: 'LangGraph worker looping infinitely on broken tool call',
-          simulate_upstream: 'agent_loop',
-          max_agent_steps: 4
-        }
-      }
+      },
     ];
 
     function t(key) { return I18N[currentLang][key]; }
     function statusLabel(s) { return I18N[currentLang].status_labels[s] || s; }
     function stepLabel(name) { return I18N[currentLang].step_names[name] || name; }
+    function intentLabel(i) { return I18N[currentLang].intent_labels[i] || i; }
+    function urgencyLabel(u) { return I18N[currentLang].urgency_labels[u] || u; }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function routeDisplayName(slug) {
+      const r = routesCache.find(x => x.slug === slug);
+      return r ? r.name : slug;
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return '—';
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return t('time_just_now');
+      if (diffSec < 3600) return I18N[currentLang].time_min_ago(Math.floor(diffSec / 60));
+      if (diffSec < 86400) return I18N[currentLang].time_hr_ago(Math.floor(diffSec / 3600));
+      const d = new Date(iso);
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function humanizeStepDetail(step) {
+      const d = step.detail || '';
+      const zh = currentLang === 'zh';
+      if (step.name === 'HMAC Signature Verify') {
+        if (d.includes('disabled')) return zh ? '未启用签名校验（可选）' : 'Optional check skipped';
+        if (d.includes('verified')) return zh ? '签名校验通过' : 'Verified authentic sender';
+        return zh ? '签名不匹配，已拦截' : 'Signature mismatch — blocked';
+      }
+      if (step.name === 'Normalize & Dedupe') {
+        if (d.includes('hit=true')) return zh ? '发现重复提交，已自动拦截' : 'Duplicate found — blocked automatically';
+        return zh ? '新记录，无重复' : 'Unique record — no duplicate found';
+      }
+      if (step.name === 'Agent Loop Guard') {
+        if (step.status === 'error') return zh ? '检测到异常死循环，已自动叫停' : 'Infinite loop detected — stopped safely';
+        return zh ? '运行正常，未触发上限' : 'Within normal safety limit';
+      }
+      if (step.name === 'LLM Schema Guard') {
+        if (d.includes('disabled')) return zh ? '该通道未开启 AI 提取' : 'AI extraction disabled on this connection';
+        if (step.status === 'warn' || d.includes('fallback')) return zh ? '已自动切换备用规则完成提取' : 'Used backup rules to extract info safely';
+        return zh ? '成功提取客户意向与预算' : 'Extracted customer intent & budget';
+      }
+      if (step.name === 'CRM Sync (Backoff)') {
+        if (step.status === 'error') return zh ? '目标系统暂时无响应，已存入“失败待补发”' : 'Destination unreachable — saved to Needs Retry';
+        const m = d.match(/\((\d+)\s+attempt/);
+        const n = m ? Number(m[1]) : 1;
+        if (n > 1) return zh ? `自动重试 ${n - 1} 次后成功送达` : `Delivered safely after ${n - 1} auto-retries`;
+        return zh ? '一次成功送达目标系统' : 'Delivered cleanly on first try';
+      }
+      return d;
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2300);
+      setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     function setLang(lang) {
@@ -1251,6 +1485,7 @@
         document.getElementById(`view-${v}`).classList.toggle('active', v === name);
         document.getElementById(`nav-${v}`).classList.toggle('active', v === name);
       });
+      document.getElementById('search-box').style.display = name === 'logs' ? 'block' : 'none';
       updateViewHeader();
       if (name === 'settings') loadSettings();
     }
@@ -1276,10 +1511,10 @@
       const prevRf = currentRouteFilter;
       const prevPg = pg.value;
       rf.innerHTML = `<option value="all">${escapeHtml(t('all_routes'))}</option>` +
-        routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.slug)}</option>`).join('');
+        routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.name)}</option>`).join('');
       rf.value = prevRf;
 
-      pg.innerHTML = routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.slug)}</option>`).join('');
+      pg.innerHTML = routesCache.map(r => `<option value="${escapeHtml(r.slug)}">${escapeHtml(r.name)}</option>`).join('');
       if (prevPg && routesCache.some(r => r.slug === prevPg)) pg.value = prevPg;
     }
 
@@ -1287,7 +1522,7 @@
       const tbody = document.getElementById('routes-tbody');
       document.getElementById('cnt-routes').textContent = routesCache.length;
       if (!routesCache.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">No routes configured.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="sub-line" style="text-align:center;padding:20px;">No connections yet.</td></tr>';
         return;
       }
       tbody.innerHTML = routesCache.map(r => `
@@ -1296,7 +1531,7 @@
             <div style="font-weight:550;">${escapeHtml(r.name)}</div>
             <div class="sub-line mono">/ingest/${escapeHtml(r.slug)}</div>
           </td>
-          <td class="mono" style="font-size:11.5px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(r.destination_url)}">${escapeHtml(r.destination_url)}</td>
+          <td class="mono" style="font-size:11.5px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(r.destination_url)}">${escapeHtml(r.destination_url)}</td>
           <td><span class="tag ${r.enabled ? 'active' : 'paused'}"><span class="tag-dot"></span>${escapeHtml(statusLabel(r.enabled ? 'active' : 'paused'))}</span></td>
           <td style="text-align:right;">
             <button class="btn sm" onclick="event.stopPropagation();copyIngestUrl('${escapeHtml(r.slug)}')">${escapeHtml(t('btn_copy_url'))}</button>
@@ -1310,7 +1545,7 @@
       if (!r) return;
       editingRouteSlug = slug;
       document.getElementById('rt-slug').value = r.slug;
-      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/${r.slug}`;
+      document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${r.slug}`;
       document.getElementById('rt-name').value = r.name;
       document.getElementById('rt-dest').value = r.destination_url;
       document.getElementById('rt-auth').value = r.auth_header || '';
@@ -1327,7 +1562,7 @@
     function newRouteForm() {
       editingRouteSlug = null;
       document.getElementById('rt-slug').value = '';
-      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/<slug>`;
+      document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/new-connection`;
       document.getElementById('rt-name').value = '';
       document.getElementById('rt-dest').value = 'https://';
       document.getElementById('rt-auth').value = '';
@@ -1341,9 +1576,17 @@
       renderRoutesTable();
     }
 
+    document.getElementById('rt-name').addEventListener('input', e => {
+      if (!editingRouteSlug) {
+        const autoSlug = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || 'new-connection';
+        document.getElementById('rt-slug').value = autoSlug;
+        document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${autoSlug}`;
+      }
+    });
+
     document.getElementById('rt-slug').addEventListener('input', e => {
-      const s = e.target.value.trim() || '<slug>';
-      document.getElementById('rt-url-preview').textContent = `POST ${window.location.origin}/ingest/${s}`;
+      const s = e.target.value.trim() || 'new-connection';
+      document.getElementById('rt-url-preview').textContent = `${window.location.origin}/ingest/${s}`;
     });
 
     async function generateRouteSecret() {
@@ -1352,9 +1595,12 @@
     }
 
     async function saveRoute() {
+      const name = document.getElementById('rt-name').value.trim();
+      const rawSlug = document.getElementById('rt-slug').value.trim().toLowerCase() ||
+        name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const body = {
-        slug: document.getElementById('rt-slug').value.trim().toLowerCase(),
-        name: document.getElementById('rt-name').value.trim() || document.getElementById('rt-slug').value.trim(),
+        slug: rawSlug,
+        name: name || rawSlug,
         destination_url: document.getElementById('rt-dest').value.trim(),
         auth_header: document.getElementById('rt-auth').value.trim(),
         source_type: document.getElementById('rt-source').value.trim() || 'generic',
@@ -1370,12 +1616,9 @@
         body: JSON.stringify(body),
       });
       const data = await resp.json();
-      if (!resp.ok) {
-        showToast(data.detail || 'Error saving route');
-        return;
-      }
+      if (!resp.ok) { showToast(data.detail || 'Error saving connection'); return; }
       editingRouteSlug = data.route.slug;
-      showToast(I18N[currentLang].toast_route_saved(data.route.slug));
+      showToast(I18N[currentLang].toast_route_saved(data.route.name));
       await refreshAll(false);
       editRoute(data.route.slug);
     }
@@ -1396,6 +1639,12 @@
       showToast(t('toast_copied'));
     }
 
+    function copyCurrentRouteUrl() {
+      const url = document.getElementById('rt-url-preview').textContent;
+      navigator.clipboard?.writeText(url);
+      showToast(t('toast_copied'));
+    }
+
     function copyRouteCurl() {
       const slug = document.getElementById('rt-slug').value.trim() || 'hubspot-leads';
       const cmd = `curl -X POST ${window.location.origin}/ingest/${slug} \\\n  -H "Content-Type: application/json" \\\n  -H "X-Idempotency-Key: evt_1001" \\\n  -d '{"email":"ops@acme.io","phone":"+14155550199","message":"Sync hit 429 error, budget $200"}'`;
@@ -1411,6 +1660,8 @@
     }
 
     function renderSettings(s) {
+      document.getElementById('set-alert-url').value = s.alert_webhook_url || '';
+      document.getElementById('set-alert-badge').style.display = s.alert_webhook_url ? 'inline-flex' : 'none';
       document.getElementById('set-base-url').value = s.llm_base_url || '';
       document.getElementById('set-model').value = s.llm_model || '';
       document.getElementById('set-timeout').value = s.llm_timeout_seconds || '10';
@@ -1424,6 +1675,7 @@
     async function saveSettings() {
       const keyVal = document.getElementById('set-api-key').value.trim();
       const body = {
+        alert_webhook_url: document.getElementById('set-alert-url').value.trim(),
         llm_base_url: document.getElementById('set-base-url').value.trim(),
         llm_model: document.getElementById('set-model').value.trim(),
         llm_timeout_seconds: document.getElementById('set-timeout').value.trim(),
@@ -1444,7 +1696,13 @@
       showToast(res.message);
     }
 
-    // --- Tester ---
+    async function testAlertSettings() {
+      await saveSettings();
+      const res = await fetch('/api/settings/test-alert', { method: 'POST' }).then(r => r.json());
+      showToast(res.message);
+    }
+
+    // --- Friendly Tester ---
     function renderPresets() {
       const list = document.getElementById('preset-list');
       list.innerHTML = PRESETS.map(p => {
@@ -1463,28 +1721,32 @@
       const p = PRESETS.find(x => x.id === id);
       if (!p) return;
       renderPresets();
-      document.getElementById('pg-key').value = p.key();
-      document.getElementById('pg-body').value = JSON.stringify(p.body, null, 2);
+      document.getElementById('pg-email').value = p.email;
+      document.getElementById('pg-phone').value = p.phone;
+      document.getElementById('pg-message').value = p.message;
     }
 
-    async function sendCustomWebhook() {
-      try {
-        const slug = document.getElementById('pg-route').value || 'hubspot-leads';
-        const key = document.getElementById('pg-key').value.trim();
-        const body = JSON.parse(document.getElementById('pg-body').value);
-        const res = await fetch(`/ingest/${encodeURIComponent(slug)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...(key ? { 'X-Idempotency-Key': key } : {}) },
-          body: JSON.stringify(body),
-        }).then(r => r.json());
-        document.getElementById('pg-result-wrap').style.display = 'block';
-        document.getElementById('pg-result').textContent = JSON.stringify(res, null, 2);
-        showToast(I18N[currentLang].toast_delivered(statusLabel(res.status || 'ok')));
-        await refreshAll(false);
-        if (res.trace_id) selectedTraceId = res.trace_id;
-      } catch (err) {
-        showToast(I18N[currentLang].toast_bad_json(err.message));
-      }
+    async function sendFriendlyTest() {
+      const preset = PRESETS.find(x => x.id === selectedPresetId) || PRESETS[0];
+      const slug = document.getElementById('pg-route').value || 'hubspot-leads';
+      const body = {
+        email: document.getElementById('pg-email').value.trim(),
+        phone: document.getElementById('pg-phone').value.trim(),
+        message: document.getElementById('pg-message').value.trim(),
+        mock_llm_raw: preset.mock_llm_raw,
+        simulate_upstream: preset.simulate_upstream,
+      };
+      const res = await fetch(`/ingest/${encodeURIComponent(slug)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': preset.key() },
+        body: JSON.stringify(body),
+      }).then(r => r.json());
+      document.getElementById('pg-result-wrap').style.display = 'block';
+      document.getElementById('pg-result-summary').innerHTML = `<span class="tag ${res.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(res.status))}</span>`;
+      document.getElementById('pg-result').textContent = JSON.stringify(res, null, 2);
+      showToast(I18N[currentLang].toast_delivered(statusLabel(res.status)));
+      await refreshAll(false);
+      if (res.trace_id) selectedTraceId = res.trace_id;
     }
 
     // --- Metrics, Logs & DLQ ---
@@ -1497,8 +1759,10 @@
       document.getElementById('m-keys').textContent = I18N[currentLang].m_ttl_unit(metrics.active_idempotency_keys);
       document.getElementById('m-recoveries').textContent = metrics.fallbacks_triggered + metrics.total_retries;
       document.getElementById('m-rec-detail').textContent = I18N[currentLang].m_rec_unit(metrics.fallbacks_triggered, metrics.total_retries);
-      document.getElementById('m-latency').textContent = `${metrics.p95_latency_ms} ms`;
-      document.getElementById('m-dlq-note').textContent = I18N[currentLang].m_dlq_unit(metrics.dlq_pending);
+      const dlqEl = document.getElementById('m-dlq-val');
+      dlqEl.textContent = metrics.dlq_pending;
+      dlqEl.style.color = metrics.dlq_pending > 0 ? 'var(--err-fg)' : 'var(--ok-fg)';
+      document.getElementById('m-dlq-note').textContent = I18N[currentLang].m_dlq_waiting(metrics.dlq_pending);
     }
 
     async function refreshAll(autoSeedIfEmpty = false) {
@@ -1530,15 +1794,39 @@
         const exists = tracesCache.find(x => x.trace_id === selectedTraceId);
         selectTrace(exists ? exists.trace_id : tracesCache[0].trace_id, false);
       } else {
-        document.getElementById('insp-id').textContent = '—';
+        document.getElementById('insp-time').textContent = '—';
         document.getElementById('inspector-body').innerHTML = `<div class="sub-line">${escapeHtml(t('no_recorded'))}</div>`;
       }
+    }
+
+    function humanizeReason(reason) {
+      const r = String(reason || '');
+      const zh = currentLang === 'zh';
+      if (r.includes('503') || r.includes('Upstream failed')) {
+        return zh ? '目标系统暂时无响应（已自动暂存）' : 'Destination was temporarily down (saved safely)';
+      }
+      if (r.includes('max_steps')) {
+        return zh ? '检测到流程死循环并自动叫停' : 'Stopped an abnormal automation loop';
+      }
+      return r;
+    }
+
+    function extractBrief(item) {
+      const ext = item?.result?.data?.extraction;
+      if (!ext) {
+        const m = item?.payload?.message || '';
+        return m.length > 40 ? `${m.slice(0, 40)}…` : (m || '—');
+      }
+      const parts = [intentLabel(ext.intent)];
+      if (ext.urgency === 'high') parts.push(urgencyLabel('high'));
+      if (ext.estimated_budget_usd) parts.push(`$${ext.estimated_budget_usd}`);
+      return parts.join(' · ');
     }
 
     function renderTraces() {
       const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
       const filtered = q
-        ? tracesCache.filter(x => `${x.trace_id} ${x.route_slug} ${x.source} ${x.email} ${x.status}`.toLowerCase().includes(q))
+        ? tracesCache.filter(x => `${routeDisplayName(x.route_slug)} ${x.email} ${x.payload?.message || ''} ${x.status}`.toLowerCase().includes(q))
         : tracesCache;
       const tbody = document.getElementById('traces-tbody');
       if (!filtered.length) {
@@ -1548,15 +1836,14 @@
       tbody.innerHTML = filtered.map(x => `
         <tr class="${x.trace_id === selectedTraceId ? 'selected' : ''}" onclick="selectTrace('${x.trace_id}')">
           <td>
-            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(x.route_slug)}</div>
-            <div class="sub-line mono">${escapeHtml(x.source)} · ${escapeHtml(x.trace_id)}</div>
+            <div style="font-weight:550;">${escapeHtml(routeDisplayName(x.route_slug))}</div>
           </td>
           <td>
-            <div>${escapeHtml(x.email || '—')}</div>
-            <div class="sub-line mono">${escapeHtml(x.phone_e164 || '—')}</div>
+            <div style="font-weight:500;">${escapeHtml(x.email || '—')}</div>
+            <div class="sub-line">${escapeHtml(extractBrief(x))}</div>
           </td>
           <td><span class="tag ${x.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(x.status))}</span></td>
-          <td class="mono" style="text-align:right;font-size:12px;color:#52525b;white-space:nowrap;">${x.latency_ms} ms</td>
+          <td style="text-align:right;font-size:11.5px;color:#71717a;white-space:nowrap;">${escapeHtml(formatRelativeTime(x.received_at))}</td>
         </tr>
       `).join('');
     }
@@ -1564,27 +1851,61 @@
     function renderDlq(items) {
       const tbody = document.getElementById('dlq-tbody');
       if (!items.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('dlq_empty'))}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="sub-line" style="text-align:center;padding:24px;">${escapeHtml(t('dlq_empty'))}</td></tr>`;
         return;
       }
       tbody.innerHTML = items.map(item => `
         <tr>
-          <td class="mono" style="font-size:12px;">${escapeHtml(item.dlq_id)}</td>
           <td>
-            <div class="mono" style="font-size:12px;font-weight:500;">${escapeHtml(item.route_slug)}</div>
-            <div class="sub-line mono">${escapeHtml(item.source)}</div>
+            <div style="font-weight:550;">${escapeHtml(item.payload?.email || '—')}</div>
+            <div class="sub-line">${escapeHtml((item.payload?.message || '').slice(0, 48))}</div>
           </td>
-          <td style="max-width:320px;color:#52525b;">${escapeHtml(item.reason)}</td>
-          <td class="mono">${item.attempts}</td>
+          <td>${escapeHtml(routeDisplayName(item.route_slug))}</td>
+          <td style="max-width:260px;color:#52525b;font-size:12px;" title="${escapeHtml(item.reason)}">${escapeHtml(humanizeReason(item.reason))}</td>
           <td><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></td>
           <td style="text-align:right;white-space:nowrap;">
             ${item.status === 'pending'
-              ? `<button class="btn primary sm" onclick="replayDlq('${item.dlq_id}')">${escapeHtml(t('btn_replay'))}</button>`
-              : `<span class="sub-line mono" style="margin-right:6px;">${escapeHtml(t('replayed_label'))}</span>`}
+              ? `<button class="btn sm" onclick="openEditModal('${item.dlq_id}')">${escapeHtml(t('btn_edit_retry'))}</button>
+                 <button class="btn primary sm" style="margin-left:4px;" onclick="replayDlq('${item.dlq_id}')">${escapeHtml(t('btn_replay'))}</button>`
+              : `<span class="sub-line" style="margin-right:6px;">${escapeHtml(t('replayed_label'))}</span>`}
             <button class="btn sm danger" style="margin-left:4px;" onclick="deleteDlq('${item.dlq_id}')">${escapeHtml(t('btn_discard'))}</button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function openEditModal(dlqId) {
+      const item = dlqCache.find(x => x.dlq_id === dlqId);
+      if (!item) return;
+      editingDlqId = dlqId;
+      document.getElementById('ed-email').value = item.payload?.email || '';
+      document.getElementById('ed-phone').value = item.payload?.phone || '';
+      document.getElementById('ed-message').value = item.payload?.message || '';
+      document.getElementById('edit-modal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      editingDlqId = null;
+      document.getElementById('edit-modal').classList.remove('open');
+    }
+
+    async function submitEditReplay() {
+      if (!editingDlqId) return;
+      const item = dlqCache.find(x => x.dlq_id === editingDlqId);
+      const updated = {
+        ...(item?.payload || {}),
+        email: document.getElementById('ed-email').value.trim(),
+        phone: document.getElementById('ed-phone').value.trim(),
+        message: document.getElementById('ed-message').value.trim(),
+      };
+      const res = await fetch(`/api/dlq/${encodeURIComponent(editingDlqId)}/replay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload: updated }),
+      }).then(r => r.json());
+      closeEditModal();
+      showToast(I18N[currentLang].toast_replayed(statusLabel(res.result.status)));
+      await refreshAll(false);
     }
 
     function selectTrace(traceId, rerenderTable = true) {
@@ -1592,35 +1913,47 @@
       const item = tracesCache.find(x => x.trace_id === traceId);
       if (!item) return;
       if (rerenderTable) renderTraces();
-      document.getElementById('insp-id').textContent = item.trace_id;
+      document.getElementById('insp-time').textContent = formatRelativeTime(item.received_at);
 
-      const maxSpan = Math.max(0.5, ...item.steps.map(s => s.duration_ms || 0.05));
-      const wfHtml = item.steps.map(s => {
-        const pct = Math.max(6, Math.min(100, (s.duration_ms / maxSpan) * 100));
-        return `
-          <div class="wf-item">
-            <div class="wf-top">
-              <span class="wf-name">${escapeHtml(stepLabel(s.name))}</span>
-              <span class="wf-ms">${s.duration_ms} ms</span>
-            </div>
-            <div class="wf-track"><div class="wf-bar ${s.status}" style="width:${pct}%"></div></div>
-            <div class="wf-detail">${escapeHtml(s.detail)}</div>
+      const ext = item?.result?.data?.extraction;
+      const msg = item?.payload?.message || '';
+      const pills = [];
+      if (ext) {
+        pills.push(`<span class="pill">${escapeHtml(intentLabel(ext.intent))}</span>`);
+        if (ext.urgency === 'high') pills.push(`<span class="pill high">${escapeHtml(urgencyLabel('high'))}</span>`);
+        if (ext.estimated_budget_usd) pills.push(`<span class="pill money">$${ext.estimated_budget_usd}</span>`);
+      }
+
+      const iconMap = { ok: '✓', warn: '!', skipped: '–', error: '✕' };
+      const stepsHtml = item.steps.map(s => `
+        <div class="step-item">
+          <span class="step-icon ${s.status}">${iconMap[s.status] || '·'}</span>
+          <div>
+            <div class="step-title">${escapeHtml(stepLabel(s.name))}</div>
+            <div class="step-desc">${escapeHtml(humanizeStepDetail(s))}</div>
           </div>
-        `;
-      }).join('');
+        </div>
+      `).join('');
 
       document.getElementById('inspector-body').innerHTML = `
-        <div class="kv-list">
-          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_route'))}</span><span class="kv-v">/ingest/${escapeHtml(item.route_slug)}</span></div>
-          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_outcome'))}</span><span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span></div>
-          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_dedupe'))}</span><span class="kv-v">${escapeHtml(item.dedupe_key)}</span></div>
-          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_lat_ret'))}</span><span class="kv-v">${escapeHtml(I18N[currentLang].retries_fmt(item.latency_ms, item.retry_attempts))}</span></div>
-          <div class="kv-row"><span class="kv-k">${escapeHtml(t('kv_sig'))}</span><span class="kv-v">${escapeHtml(item.signature_status)}</span></div>
+        <div class="summary-box">
+          <div class="summary-top">
+            <div>
+              <div class="summary-email">${escapeHtml(item.email || '—')}</div>
+              <div class="summary-phone">${escapeHtml(item.phone_e164 || routeDisplayName(item.route_slug))}</div>
+            </div>
+            <span class="tag ${item.status}"><span class="tag-dot"></span>${escapeHtml(statusLabel(item.status))}</span>
+          </div>
+          ${msg ? `<div class="summary-msg">${escapeHtml(msg)}</div>` : ''}
+          ${pills.length ? `<div class="pill-row">${pills.join('')}</div>` : ''}
         </div>
         <div class="sec-head">${escapeHtml(t('sec_waterfall'))}</div>
-        <div class="wf-list">${wfHtml}</div>
-        <div class="sec-head">${escapeHtml(t('sec_payload'))}</div>
-        <pre class="code-block">${escapeHtml(JSON.stringify(item.result, null, 2))}</pre>
+        <div class="step-list">${stepsHtml}</div>
+        <details class="adv-box">
+          <summary>${escapeHtml(t('adv_json_toggle'))}</summary>
+          <div class="sub-line mono" style="margin-top:6px;">trace=${escapeHtml(item.trace_id)} · key=${escapeHtml(item.dedupe_key)} · ${item.latency_ms} ms</div>
+          <pre class="code-block">${escapeHtml(JSON.stringify(item.result, null, 2))}</pre>
+        </details>
       `;
     }
 
@@ -1637,7 +1970,7 @@
 
     async function replayDlq(dlqId) {
       const res = await fetch(`/api/dlq/${encodeURIComponent(dlqId)}/replay`, { method: 'POST' }).then(r => r.json());
-      showToast(I18N[currentLang].toast_replayed(dlqId, statusLabel(res.result.status)));
+      showToast(I18N[currentLang].toast_replayed(statusLabel(res.result.status)));
       await refreshAll(false);
     }
 

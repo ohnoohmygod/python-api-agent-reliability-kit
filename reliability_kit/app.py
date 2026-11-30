@@ -12,6 +12,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
+from reliability_kit.alerts import send_failure_alert
 from reliability_kit.forwarder import forward_to_destination
 from reliability_kit.idempotency import (
     build_contact_fingerprint,
@@ -68,6 +69,7 @@ class SettingsUpdateRequest(BaseModel):
     llm_model: str | None = None
     llm_api_key: str | None = None
     llm_timeout_seconds: str | None = None
+    alert_webhook_url: str | None = None
     default_max_retries: str | None = None
     default_ttl_seconds: str | None = None
 
@@ -220,6 +222,16 @@ async def _execute_route_pipeline(
             payload=payload.model_dump(),
             attempts=breaker.steps,
         )
+        alert_url = store.get_settings().get("alert_webhook_url", "")
+        if alert_url:
+            await send_failure_alert(
+                alert_url,
+                title="Automation Loop Paused",
+                route_slug=route_slug,
+                customer_email=norm_email,
+                reason=str(exc),
+                dlq_id=dlq_id,
+            )
         result["trace_id"] = trace_id
         result["dlq_id"] = dlq_id
         return result
@@ -318,6 +330,16 @@ async def _execute_route_pipeline(
             payload=payload.model_dump(),
             attempts=fwd.retries + 1,
         )
+        alert_url = store.get_settings().get("alert_webhook_url", "")
+        if alert_url:
+            await send_failure_alert(
+                alert_url,
+                title="Delivery Saved for Retry",
+                route_slug=route_slug,
+                customer_email=norm_email,
+                reason=fwd.detail,
+                dlq_id=dlq_id,
+            )
         result["trace_id"] = trace_id
         result["dlq_id"] = dlq_id
         return result
@@ -450,6 +472,7 @@ async def api_get_settings() -> dict[str, Any]:
             "llm_api_key_masked": masked,
             "has_llm_api_key": bool(key),
             "llm_timeout_seconds": s["llm_timeout_seconds"],
+            "alert_webhook_url": s.get("alert_webhook_url", ""),
             "default_max_retries": s["default_max_retries"],
             "default_ttl_seconds": s["default_ttl_seconds"],
         }
@@ -459,7 +482,6 @@ async def api_get_settings() -> dict[str, Any]:
 @app.put("/api/settings")
 async def api_update_settings(req: SettingsUpdateRequest) -> dict[str, Any]:
     updates = {k: v for k, v in req.model_dump().items() if v is not None}
-    # Preserve existing key if user left input blank on save
     if updates.get("llm_api_key") == "__KEEP__":
         updates.pop("llm_api_key", None)
     store.update_settings(updates)
@@ -472,7 +494,24 @@ async def api_test_llm() -> dict[str, Any]:
     ok, msg = await test_llm_connection(
         base_url=s.get("llm_base_url", ""),
         api_key=s.get("llm_api_key", ""),
-        model=s.get("llm_model", "gpt-4o-mini"),
+        model=s.get("llm_model", "models/gemini-flash-lite-latest"),
+    )
+    return {"ok": ok, "message": msg}
+
+
+@app.post("/api/settings/test-alert")
+async def api_test_alert() -> dict[str, Any]:
+    s = store.get_settings()
+    url = s.get("alert_webhook_url", "")
+    if not url:
+        return {"ok": False, "message": "Please save a Slack, Feishu, or Webhook alert URL first."}
+    ok, msg = await send_failure_alert(
+        url,
+        title="Test Alert from Sync Guard",
+        route_slug="hubspot-leads",
+        customer_email="test@example.com",
+        reason="This is a test notification confirming your alert channel works.",
+        dlq_id="dlq_test_0001",
     )
     return {"ok": ok, "message": msg}
 
