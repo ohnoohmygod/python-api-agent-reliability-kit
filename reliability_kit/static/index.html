@@ -1385,11 +1385,11 @@
     let autoRefreshTimer = null;
 
     const PRESETS = [
-      { id: 'happy', email: 'alex.rivera@cloudscale.io', phone: '(415) 555-0192', message: 'Need HubSpot sync stabilized before launch, fixed budget $250', mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 250}\n```', simulate_upstream: 'ok', key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}` },
-      { id: 'duplicate', email: 'sarah.chen@acmeops.io', phone: '+1 415-890-2311', message: 'Duplicate form submission from customer double-click', mock_llm_raw: null, simulate_upstream: 'ok', key: () => 'evt_hs_9012' },
-      { id: 'fallback', email: 'maya@pipelinehq.com', phone: '(646) 555-0148', message: 'Urgent 429 error in invoice sync workflow, budget $180', mock_llm_raw: 'Apologies, I cannot format JSON right now...', simulate_upstream: 'ok', key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}` },
-      { id: 'rate429', email: 'ops@metricflow.io', phone: '+1 312-555-0133', message: 'CRM sync hits rate limits every hour, budget $220', mock_llm_raw: '{"intent": "bug_fix", "urgency": "high", "estimated_budget_usd": 220}', simulate_upstream: 'rate_limit_429', key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}` },
-      { id: 'outage503', email: 'eng@harborops.co', phone: '(617) 555-0166', message: 'Pipedrive is offline during batch import, budget $200', mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 200}', simulate_upstream: 'outage_503', key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'happy', email: 'nina.alvarez@oakridgeclinic.example', phone: '(415) 555-0192', message: 'Inbound demo form: multi-location clinic group requesting HubSpot CRM sync ($3600)', mock_llm_raw: '```json\n{"intent": "integration", "urgency": "high", "estimated_budget_usd": 3600}\n```', simulate_upstream: 'ok', key: () => `evt_hs_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'duplicate', email: 'rachel.kim@kestreldental.example', phone: '+1 415-555-0134', message: 'Duplicate form submission from customer double-click', mock_llm_raw: null, simulate_upstream: 'ok', key: () => 'evt_hs_9012' },
+      { id: 'fallback', email: 'david.patel@brightlinelogistics.example', phone: '(312) 555-0194', message: 'Urgent: CRM webhook sync failing on partner onboarding form ($1800)', mock_llm_raw: 'Apologies, I cannot format JSON right now...', simulate_upstream: 'ok', key: () => `evt_n8n_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'rate429', email: 'billing@ridgewayhvac.example', phone: '+1 512-555-0163', message: 'Invoice INV-2048 paid ($1450) — sync subscription renewal to billing ledger', mock_llm_raw: '{"intent": "integration", "urgency": "normal", "estimated_budget_usd": 1450}', simulate_upstream: 'rate_limit_429', key: () => `evt_stripe_${Math.floor(1000 + Math.random() * 9000)}` },
+      { id: 'outage503', email: 'hannah.brooks@merceradvisory.example', phone: '(617) 555-0178', message: 'Pricing page demo request: 12-person accounting team migrating CRM pipelines ($2400)', mock_llm_raw: '{"intent": "general", "urgency": "high", "estimated_budget_usd": 2400}', simulate_upstream: 'outage_503', key: () => `evt_crm_${Math.floor(1000 + Math.random() * 9000)}` },
     ];
 
     function t(key) { return I18N[currentLang][key]; }
@@ -1519,8 +1519,9 @@
       const offset = circ * (1 - Math.max(0, Math.min(100, pct)) / 100);
       const ring = document.getElementById('hero-ring');
       ring.setAttribute('stroke-dashoffset', offset.toFixed(2));
-      ring.setAttribute('stroke', m.dlq_pending > 0 ? '#d97706' : '#10b981');
-      document.getElementById('hero-pct').textContent = `${Math.round(pct)}%`;
+      ring.setAttribute('stroke', pct < 80 ? '#dc2626' : (pct < 95 ? '#d97706' : '#10b981'));
+      const pctText = Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+      document.getElementById('hero-pct').textContent = pctText;
 
       document.getElementById('hero-status').textContent = m.dlq_pending > 0
         ? I18N[currentLang].ov_attention(m.dlq_pending)
@@ -1533,9 +1534,18 @@
       document.getElementById('cnt-logs').textContent = m.total_events;
       document.getElementById('cnt-dlq').textContent = m.dlq_pending;
       document.getElementById('ov-total').textContent = m.total_events;
-      document.getElementById('ov-delivered').textContent = I18N[currentLang].m_ok_unit(m.processed);
+      const deliveredText = I18N[currentLang].m_ok_unit(m.processed);
+      document.getElementById('ov-delivered').textContent = m.p95_latency_ms > 0
+        ? `${deliveredText} · p95 ${Math.round(m.p95_latency_ms)}ms`
+        : deliveredText;
       document.getElementById('ov-dupes').textContent = m.duplicates_blocked;
-      document.getElementById('ov-keys').textContent = I18N[currentLang].m_ttl_unit(m.active_idempotency_keys);
+      const locksText = I18N[currentLang].m_ttl_unit(m.active_idempotency_keys);
+      if (m.total_events > 0 && m.duplicates_blocked > 0) {
+        const dedupePct = ((m.duplicates_blocked / m.total_events) * 100).toFixed(1);
+        document.getElementById('ov-keys').textContent = `${dedupePct}% dedupe · ${m.active_idempotency_keys} locks`;
+      } else {
+        document.getElementById('ov-keys').textContent = locksText;
+      }
       document.getElementById('ov-recoveries').textContent = m.fallbacks_triggered + m.total_retries;
       document.getElementById('ov-rec-detail').textContent = I18N[currentLang].m_rec_unit(m.fallbacks_triggered, m.total_retries);
       const dlqEl = document.getElementById('ov-dlq');
@@ -1603,14 +1613,17 @@
         return;
       }
 
-      const W = 520, H = 185, padL = 28, padB = 28, padT = 14;
+      const W = 540, H = 196, padL = 34, padR = 12, padB = 26, padT = 22;
       const plotH = H - padB - padT;
       const totals = bars.map(b => b.delivered + b.duplicates + b.recovered + b.failed);
-      const maxT = Math.max(1, ...totals);
-      const slot = (W - padL - 16) / bars.length;
-      const barW = Math.min(34, slot * 0.56);
+      const rawMax = Math.max(1, ...totals);
+      const maxT = Math.ceil(rawMax / 5) * 5 || rawMax;
+      const midT = Math.round(maxT / 2);
+      const slot = (W - padL - padR) / bars.length;
+      const barW = Math.min(28, slot * 0.56);
 
       const cols = bars.map((b, i) => {
+        const total = totals[i];
         const x = padL + i * slot + (slot - barW) / 2;
         let curY = padT + plotH;
         const segs = [
@@ -1619,18 +1632,29 @@
           { v: b.recovered, c: '#d97706' },
           { v: b.failed, c: '#dc2626' },
         ];
-        const parts = segs.filter(s => s.v > 0).map(s => {
-          const h = Math.max(4, (s.v / maxT) * plotH);
-          curY -= h;
-          return `<rect x="${x}" y="${curY}" width="${barW}" height="${h}" rx="2" fill="${s.c}"/>`;
+        const nonZero = segs.filter(s => s.v > 0);
+        const gap = 1.5;
+        const parts = nonZero.map((s, idx) => {
+          const rawH = Math.max(3, (s.v / maxT) * plotH);
+          const drawH = idx < nonZero.length - 1 ? Math.max(2, rawH - gap) : rawH;
+          const yTop = curY - rawH;
+          curY -= rawH;
+          return `<rect x="${x}" y="${yTop}" width="${barW}" height="${drawH}" rx="2" fill="${s.c}"/>`;
         }).join('');
-        return `${parts}<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="ui-monospace,monospace">${escapeHtml(b.label)}</text>`;
+        const labelY = Math.max(12, curY - 5);
+        return `${parts}
+          <text x="${x + barW / 2}" y="${labelY}" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b" font-family="ui-monospace,monospace">${total}</text>
+          <text x="${x + barW / 2}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#71717a" font-family="ui-monospace,monospace">${escapeHtml(b.label)}</text>`;
       }).join('');
 
       container.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;">
-          <line x1="${padL}" y1="${padT + plotH}" x2="${W - 12}" y2="${padT + plotH}" stroke="#e4e4e7" stroke-width="1"/>
-          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - 12}" y2="${padT + plotH / 2}" stroke="#f1f1f4" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#f1f1f4" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#f1f1f4" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#e4e4e7" stroke-width="1"/>
+          <text x="${padL - 6}" y="${padT + 3}" text-anchor="end" font-size="10" fill="#a1a1aa" font-family="ui-monospace,monospace">${maxT}</text>
+          <text x="${padL - 6}" y="${padT + plotH / 2 + 3}" text-anchor="end" font-size="10" fill="#a1a1aa" font-family="ui-monospace,monospace">${midT}</text>
+          <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" font-size="10" fill="#a1a1aa" font-family="ui-monospace,monospace">0</text>
           ${cols}
         </svg>`;
     }
